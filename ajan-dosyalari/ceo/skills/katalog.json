@@ -1,0 +1,26 @@
+{
+  "frontend-design": {
+    "ad": "Arayüz tasarımı",
+    "kullanim": "Onaylı tasarım yönünü yeni ekrana, görsel hiyerarşiye veya yerleşime uygulama.",
+    "roller": ["tasarimci", "frontend"],
+    "motorlar": ["claude", "codex"],
+    "araclar": [],
+    "referans": "https://github.com/anthropics/skills/tree/main/skills/frontend-design"
+  },
+  "webapp-testing": {
+    "ad": "Tarayıcı testi",
+    "kullanim": "Yerel Playwright kurulu sitede form, gezinme ve hata durumunu tarayıcıda doğrulama.",
+    "roller": ["test-yazari"],
+    "motorlar": ["claude", "codex"],
+    "araclar": ["Bash(npx playwright test:*)"],
+    "referans": "https://github.com/anthropics/skills/tree/main/skills/webapp-testing"
+  },
+  "find-skills": {
+    "ad": "Skill araştırması",
+    "kullanim": "Katalogda eksik bir uzmanlık için yayıncının reposunda uygun skill arama ve kaynaklı aday sunma.",
+    "roller": ["arastirmaci"],
+    "motorlar": ["claude"],
+    "araclar": ["WebSearch", "WebFetch"],
+    "referans": "https://github.com/vercel-labs/skills/tree/main/skills/find-skills"
+  }
+}

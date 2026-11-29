@@ -1,0 +1,1244 @@
+[
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "BIRIM_DUZLEM",
+    "satir_araligi": [
+      17,
+      17
+    ],
+    "sha256": "8876673398c0cf1afdc35398015a2b0ae5ee24db5be8709cbd989d414621a045"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "BIRIM_HALKA",
+    "satir_araligi": [
+      16,
+      16
+    ],
+    "sha256": "dfa0abf7f5255de825a4d3ff31d3badbabe177de8bfea43e7b719aef2596233e"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "BIRIM_SILINDIR",
+    "satir_araligi": [
+      14,
+      14
+    ],
+    "sha256": "51e424f355e68483d3790413d308b345130becf2417f3a1b6671f861c46538e4"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "DUVAR",
+    "satir_araligi": [
+      567,
+      567
+    ],
+    "sha256": "4618a25b0db0c6b2c3c41ce5af28413e93a6e3c1caa1e4eaf46324343acabc6b"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "KOMPOZISYON.arastirma",
+    "satir_araligi": [
+      870,
+      878
+    ],
+    "sha256": "8eabbbd2b5041d56597987c4b20a6ac1044fac4ab49b879a78eabbb72fb0cb26"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "LOMBOZ_DISK",
+    "satir_araligi": [
+      206,
+      206
+    ],
+    "sha256": "51fb417e2700ef3de2c1f2caeb3b15cd12a61bf5e26d6797b8105f348dfc2eb9"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "LOMBOZ_HALKA",
+    "satir_araligi": [
+      205,
+      205
+    ],
+    "sha256": "19e099db3f81cd3a4f9ec2d9b93824255113a299c990310878bce8cba8ae2757"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "S.konsol",
+    "satir_araligi": [
+      801,
+      801
+    ],
+    "sha256": "cd1ee52385446d252a50c9f6993c1c04f13fe9cfc0c1698768662e43e3fe1dd4"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "S.lomboz",
+    "satir_araligi": [
+      823,
+      823
+    ],
+    "sha256": "836ebeee90b7e21d181571087e26cc18ab60bedf7fdf64a02b65b98a122c5736"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "S.tarama",
+    "satir_araligi": [
+      822,
+      822
+    ],
+    "sha256": "803422a0a2d9a73b153ea0eab00b9020a36b2450597b95a7582e02c3c74a10a1"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "S.teleskop",
+    "satir_araligi": [
+      839,
+      839
+    ],
+    "sha256": "de5f2ad99084463e63e138a106fbcd6b6ac92c9920436e09094b869848edfa21"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "S.yildiz",
+    "satir_araligi": [
+      841,
+      841
+    ],
+    "sha256": "6885cb372f73fd9b5de27f63c436396ce44e5dd8617ed10d02b2344784b5e503"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "SOL",
+    "satir_araligi": [
+      570,
+      570
+    ],
+    "sha256": "015e05f34d718dd0607dc854d96b664cecfe956fbd46c36cd6eae1f05504be2c"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "YON",
+    "satir_araligi": [
+      568,
+      568
+    ],
+    "sha256": "c6378252b484c36b4e92e426d80ba5c94edcdebad103c29d9e7987c1063ab868"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "YON_ACI",
+    "satir_araligi": [
+      569,
+      569
+    ],
+    "sha256": "98586cda64897be1997f342368d8883a2778613bb542931ef46ff0d91c6f2116"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "ZEMIN_Y",
+    "satir_araligi": [
+      18,
+      18
+    ],
+    "sha256": "bbc13bc04708e1a65bae2dce87ce0244517b99d7fa896f99da6448987a8644ab"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "asili",
+    "satir_araligi": [
+      799,
+      799
+    ],
+    "sha256": "46c8954cd77e6e7d3ab8982691af3da2c551c489b29cad49f20f3f4aaa545bc3"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "baglamKur",
+    "satir_araligi": [
+      641,
+      679
+    ],
+    "sha256": "704965bc3a78dd7552d7c5000c680e6272abe62f0579c12ea8c6c4ff83dbe672"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "birlestir",
+    "satir_araligi": [
+      1011,
+      1046
+    ],
+    "sha256": "2709bbd5e72bfc33e5a7d8d42181ed8ab337e09e20be37f818feac3ec69c9d2a"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "daireKesisir",
+    "satir_araligi": [
+      589,
+      595
+    ],
+    "sha256": "7a5cb302d266a03f77fe87748abd4cbe38a3ed280bf30c1a095478708dece038"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "dokuAl",
+    "satir_araligi": [
+      180,
+      189
+    ],
+    "sha256": "0472db4c01e76a497ec79e7f121c5ccaa7b7c16d93d99bfc270889e9f2b702a4"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "dortgen",
+    "satir_araligi": [
+      574,
+      574
+    ],
+    "sha256": "ccd03209998d853ef45d46eba8e6855f20475fa9b58e3a488fa206d1839bbbad"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "duvarEkle",
+    "satir_araligi": [
+      735,
+      778
+    ],
+    "sha256": "2eafa71b2b35de1518628a4b21106505491e4586597dbf49b293b22afcd4e259"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "duvarlar",
+    "satir_araligi": [
+      849,
+      849
+    ],
+    "sha256": "ad05991fbebe2c1caf21f77d53a62e9a3915c42a234dbeee4655c2405a0aa12c"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "duzMu",
+    "satir_araligi": [
+      701,
+      707
+    ],
+    "sha256": "765f367d69b75cc01482c874d48c31920e77af4a53c850ce1061c9dfc5dbb9a6"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "ekranMatOnbellek",
+    "satir_araligi": [
+      177,
+      177
+    ],
+    "sha256": "a24d9b8de7fa1b897922fd43b7602cda472bc08b76b8eb8a7197b9124e67378e"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "fpAl",
+    "satir_araligi": [
+      710,
+      710
+    ],
+    "sha256": "c42c37f02d64d9edbca1d5a43a3bb4e6dbb60a1d3d55e44a534fa9193e4b43a3"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "halkaAdaylar",
+    "satir_araligi": [
+      600,
+      614
+    ],
+    "sha256": "29e1140ec2fdaffc8fc2414b61da4f3f96cc59daf078211ed2e817536ae08f10"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "halkaOnbellek",
+    "satir_araligi": [
+      599,
+      599
+    ],
+    "sha256": "930acc1b6ed25075ebcf6dc7e1af1ce566fb2fb4bcbfbb2d78f1eb0c3d7c7dd7"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "isikMat",
+    "satir_araligi": [
+      20,
+      20
+    ],
+    "sha256": "5187efef736719a65b92234070c26a10a8401dfbbec9c3839d2a8c5ca7850a21"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "kesisir",
+    "satir_araligi": [
+      579,
+      588
+    ],
+    "sha256": "6d7529a90e40d3fa7b5725cc605ef5ef859ac01fbcac1759416463f3ef512c57"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "koseler",
+    "satir_araligi": [
+      575,
+      578
+    ],
+    "sha256": "4498ecb12b17ceb4ae49445294039487b5fb406658a6e47fcdea702da555d7c2"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "kur",
+    "satir_araligi": [
+      712,
+      725
+    ],
+    "sha256": "5559260d86adee385f404108dabf527cdb1bb967ac3cf05340cef078eb33557f"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "levha",
+    "satir_araligi": [
+      197,
+      203
+    ],
+    "sha256": "206836450ab83a029796d9d7f99bdae8563b0a988ee2cade948df80af6fe006c"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "levhaMat",
+    "satir_araligi": [
+      191,
+      194
+    ],
+    "sha256": "e868cb7c08b8248789e8fb5cb92af9620134cea597ea1ed416040b3963765e1e"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "lomboz",
+    "satir_araligi": [
+      273,
+      298
+    ],
+    "sha256": "9ccdb0a2fa6ecd16df7f2e7f139cf21e6e2c243da8905fd28004fecbfb32d25e"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "silindir",
+    "satir_araligi": [
+      22,
+      27
+    ],
+    "sha256": "1295ae6e585360b8f0560bb4a30531ccdab79ed6d166a98a8d1e1df9af34468d"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "sinirla",
+    "satir_araligi": [
+      571,
+      571
+    ],
+    "sha256": "ec102cb20234f0599704d3868b6973b368d627625c513e1a3350a9ffa5400540"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "tabanKenarlari",
+    "satir_araligi": [
+      616,
+      639
+    ],
+    "sha256": "c5cc722dd38671b3e7f0f7459cbdbf8208524379835a4f51b4ffe44cfcb77be6"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "taramaPaneli",
+    "satir_araligi": [
+      519,
+      545
+    ],
+    "sha256": "f0c5a011f500eae48e3d34fd88acfe7b8a5ffdef367e33846c2d6065864cd48a"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "teleskop",
+    "satir_araligi": [
+      300,
+      311
+    ],
+    "sha256": "edcd9d6c5ff3e774374bd0b05b4b6c4881999ddab26e4ff6287f18503e6a8f1f"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "tohum",
+    "satir_araligi": [
+      39,
+      43
+    ],
+    "sha256": "736d91c0d9c443414f20b1ea55e6cb535efe76a7d10020e002593d02c8405e3e"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "tuvalOnbellek",
+    "satir_araligi": [
+      176,
+      176
+    ],
+    "sha256": "aabdb459357712069be718150d104a590f0d0473d683d1998bf55608728e9d1b"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "tuvalYap",
+    "satir_araligi": [
+      29,
+      36
+    ],
+    "sha256": "eacfee3d7cffcbc5a4653395997dcd60e65937ee450a6dac0a0ef5fdd6c2ca16"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "uygunMu",
+    "satir_araligi": [
+      681,
+      698
+    ],
+    "sha256": "8fca71ddcea9adeeca1197fb9c02a9453e0517707601cd3f7a3236101c2302ac"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "yerNesnesi",
+    "satir_araligi": [
+      727,
+      732
+    ],
+    "sha256": "ee6b5f6574e627f679f9090da8e113e2f20d64306fee367a266d4dc48b4e3d1f"
+  },
+  {
+    "dosya": "on-yuz/dekor.js",
+    "sembol": "zeminEkle",
+    "satir_araligi": [
+      781,
+      795
+    ],
+    "sha256": "696b73c4b67e24f7ee40583cd7ca98f54d815839f19cf26cd66a8ce8680da692"
+  },
+  {
+    "dosya": "on-yuz/index.html",
+    "sembol": "AZ_HAREKET",
+    "satir_araligi": [
+      83,
+      83
+    ],
+    "sha256": "3be24a0d17511a97b4d78c7f88f51887f68e76b3ddd82a07ee1b08be90bece83"
+  },
+  {
+    "dosya": "on-yuz/index.html",
+    "sembol": "CEKIRDEK",
+    "satir_araligi": [
+      293,
+      295
+    ],
+    "sha256": "661e3c653c4dbbd4c0efb87ab55892d6b6b73c2f1704d0bb84e8366ea7b4036a"
+  },
+  {
+    "dosya": "on-yuz/index.html",
+    "sembol": "HAREKET",
+    "satir_araligi": [
+      84,
+      84
+    ],
+    "sha256": "ce8197811e7b5a3e9512dde25585b3752299821a444370726d95165f7c5d2888"
+  },
+  {
+    "dosya": "on-yuz/index.html",
+    "sembol": "PARAM",
+    "satir_araligi": [
+      80,
+      80
+    ],
+    "sha256": "e9d671e6383f9e31b45ebbad85e7eb703b17d90aa49eb7fc4d8be3f5bec52c75"
+  },
+  {
+    "dosya": "on-yuz/index.html",
+    "sembol": "cekirdek",
+    "satir_araligi": [
+      296,
+      296
+    ],
+    "sha256": "79f55b1de6938592983c995972123c78980e4e599426e4cc90eac8b05290f606"
+  },
+  {
+    "dosya": "on-yuz/index.html",
+    "sembol": "cekirdekGuncelle",
+    "satir_araligi": [
+      1073,
+      1084
+    ],
+    "sha256": "4cd9153af70591415d876e6454f3466f5daad172259fde547bc2fcadb76a1fb6"
+  },
+  {
+    "dosya": "on-yuz/index.html",
+    "sembol": "cekirdekParla",
+    "satir_araligi": [
+      297,
+      297
+    ],
+    "sha256": "86e5d1f6335869482726f77179dc9b84b3fed367af33b760742151f5d134f855"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "BAKIS_SAG",
+    "satir_araligi": [
+      194,
+      194
+    ],
+    "sha256": "9b511fa655f9288d6403ac35eddf2e16c247f4510524a5da14b7f140af19090c"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "BAKIS_YONU",
+    "satir_araligi": [
+      192,
+      192
+    ],
+    "sha256": "6dbc07630a1cad03ae02ade6561214cb22096195ef3a04917340e3b92b1e88f1"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "BAKIS_YUKARI",
+    "satir_araligi": [
+      193,
+      193
+    ],
+    "sha256": "32c804508f1a4c7357e32d2f4d86b6344d25d1fdb62948bff7670243af0c2912"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "BIRIM_HALKA",
+    "satir_araligi": [
+      62,
+      62
+    ],
+    "sha256": "24592ab18ec92873351f6e1b5d4c9aa737d54ab4583ada2224b729a0f124d178"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "BIRIM_KURE",
+    "satir_araligi": [
+      61,
+      61
+    ],
+    "sha256": "01e01801cac23bfced25e82b08a2442f6d7cd29c168b64c9e7728a7456498d72"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "BIRIM_SILINDIR",
+    "satir_araligi": [
+      60,
+      60
+    ],
+    "sha256": "f8232c77228f088edf4154e5392ccf5cd0a7229e620c843cca24ed0386da9964"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "DUNYA_FRAGMAN",
+    "satir_araligi": [
+      208,
+      225
+    ],
+    "sha256": "f302ece8069566547735465a910160630aa402d3a7101d183876496e5b410fd4"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "DUNYA_VERTEX",
+    "satir_araligi": [
+      196,
+      206
+    ],
+    "sha256": "24b6b1bdf4a8fbfc883c9402c7394f7108119f6d62b03969ba6e499f3ad96eff"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "KITALAR",
+    "satir_araligi": [
+      94,
+      104
+    ],
+    "sha256": "84db0d63eda68e4befcfe5704bdebd31e523499a0bb7b7efa8d69cf2910bc9dc"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "RENK",
+    "satir_araligi": [
+      7,
+      19
+    ],
+    "sha256": "0558db76e97ad9d7d0ab51d0300ee83163fac25077e374ba1e5294450d8215fd"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "ZEMIN_Y",
+    "satir_araligi": [
+      386,
+      386
+    ],
+    "sha256": "bbc13bc04708e1a65bae2dce87ce0244517b99d7fa896f99da6448987a8644ab"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "birlesikleriEkle",
+    "satir_araligi": [
+      480,
+      489
+    ],
+    "sha256": "b80991b177ab0af44450f892e9e06876df313139c03cb0ec67dcb23cf47c4110"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "birlestir",
+    "satir_araligi": [
+      467,
+      478
+    ],
+    "sha256": "5ea0dfd47c7a9659a95f205bac9e04ddf61c6912d498c623a2ec57f06e31d862"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "cekirdekKur",
+    "satir_araligi": [
+      1195,
+      1262
+    ],
+    "sha256": "f6460561385e3c1505942a94ebd0f362991500526a9ef70be56b9f6b5046a03b"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "dunyaDokusuUret",
+    "satir_araligi": [
+      123,
+      189
+    ],
+    "sha256": "2e17a3f494744934ce896dc58d06d06d7a90368822759efe72c66133235c0e7a"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "geometriOnbellek",
+    "satir_araligi": [
+      23,
+      23
+    ],
+    "sha256": "5d05ce1dc72dc9d1a13238033d7ce5ba4dd9535e6118c889e3f4cf730ae83700"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "geometriTopla",
+    "satir_araligi": [
+      426,
+      434
+    ],
+    "sha256": "7bc88cf440c502a18283414c93c3e2d94ad0342744fd2ee8f8cf6c1a360c3456"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "isikMat",
+    "satir_araligi": [
+      66,
+      66
+    ],
+    "sha256": "5187efef736719a65b92234070c26a10a8401dfbbec9c3839d2a8c5ca7850a21"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "istasyonKutu",
+    "satir_araligi": [
+      34,
+      47
+    ],
+    "sha256": "09f4db0a9045e964cd1690586e0686eb86d665f48cbe7f65279125d5ee58d37e"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "istasyonMat",
+    "satir_araligi": [
+      26,
+      32
+    ],
+    "sha256": "dab372628188a8cf42b3df6b1a7c68f4728a33e6f89d16d70d286f9ad31dd259"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "istasyonParca",
+    "satir_araligi": [
+      49,
+      56
+    ],
+    "sha256": "f6d85056e3a9bdb10cfb144d23e463b3135cda088d6da8976668108d6f1ff798"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "kitadaMi",
+    "satir_araligi": [
+      107,
+      119
+    ],
+    "sha256": "4e0c721e64d9d95f0ed9174710119acb9cffdbdb8801a0426f1162c804dec603"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "kureDokusuUret",
+    "satir_araligi": [
+      1160,
+      1193
+    ],
+    "sha256": "8c587e918ab5b991f2d057f20d9006ee94834561d865191fa7a0fc7feb10262b"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "malzemeOnbellek",
+    "satir_araligi": [
+      24,
+      24
+    ],
+    "sha256": "125e17ba462165f9cc9e6bf9c91b9c4fb1c050bceb6af45dcb1ecc3aee628075"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "mat",
+    "satir_araligi": [
+      58,
+      58
+    ],
+    "sha256": "8d9074e817973dd1b0bccb2cbf3df3d4775a8fdfe619b7ce01e5dff8e6185998"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "tohum",
+    "satir_araligi": [
+      84,
+      90
+    ],
+    "sha256": "69f949db1884fd99f7ed9efa112d11ba31a17a08c37e4ba6922c45973d0473d9"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "tuvalYap",
+    "satir_araligi": [
+      74,
+      81
+    ],
+    "sha256": "c4ec577c8bb0b4596f3670fbd4719406ae05af606c850663bc4475e53df8fd2f"
+  },
+  {
+    "dosya": "on-yuz/istasyon.js",
+    "sembol": "uzayKur",
+    "satir_araligi": [
+      227,
+      321
+    ],
+    "sha256": "203e25b4f2d1a618b2c51f7991d4e83cfb67dd47b6a2c9d1a975c1bbc04f5efe"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "BIR",
+    "satir_araligi": [
+      13,
+      13
+    ],
+    "sha256": "b27a7e6445aabc23ba4115315807d22776707e18bae5d9a3999b43c19b262fe2"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "EKRAN_ZEMIN",
+    "satir_araligi": [
+      223,
+      223
+    ],
+    "sha256": "eed713f6db8cf083064a81575a62c5faf10c086ba716cf1e7ead26f9bceeb150"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "KATMAN_GOLGE",
+    "satir_araligi": [
+      35,
+      35
+    ],
+    "sha256": "0d21ce3b1eb7ccc85a386cdd5510e6ab7ad79587bc412316f5606748e6603c89"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "KATMAN_MALZEMESI",
+    "satir_araligi": [
+      28,
+      34
+    ],
+    "sha256": "a3205a46c100de56acc42535a04934390de787d8cdb4a32880cd78e0bebbf47c"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "KONSOL_ATLAS",
+    "satir_araligi": [
+      473,
+      473
+    ],
+    "sha256": "7e73e44f58f2e474b09c860df585b18bb3f4635680e7c3269edf614bf2e357d8"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "KONSOL_BOLGE",
+    "satir_araligi": [
+      474,
+      480
+    ],
+    "sha256": "138c70f84ef524842e0fb96eaaf47a5cb60d2feb825d6a890aa3feeab19a397a"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "P",
+    "satir_araligi": [
+      11,
+      11
+    ],
+    "sha256": "94b462c5c9b70d3ee36b2353f8a1fe199133cbd5ae9600fde6653574e4b8fd47"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "SIFIR",
+    "satir_araligi": [
+      12,
+      12
+    ],
+    "sha256": "9292fbd62c0927e073992c07a3187ed315a5842f734b6bd77db2507cff8a3785"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "Taslak",
+    "satir_araligi": [
+      79,
+      169
+    ],
+    "sha256": "f53d6a87e47d3b3ae414b53d43b2afedbd192ff6d00650b8e7b45d76f826a13e"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "YUKARI",
+    "satir_araligi": [
+      47,
+      47
+    ],
+    "sha256": "c5cac75f6b7818d6b57c5941189a0d98c2ddb401eae24f880654a5d9d458f78c"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "_a",
+    "satir_araligi": [
+      44,
+      44
+    ],
+    "sha256": "0419bbe771796f2b1110ce6ba900bfa4438286a3da81699791b7a1f81e29f716"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "_b",
+    "satir_araligi": [
+      45,
+      45
+    ],
+    "sha256": "d78f2cb8536468a34d0dacada347f4f46e57cdcaa509f3e3157ef0fb1ec729f3"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "_e",
+    "satir_araligi": [
+      41,
+      41
+    ],
+    "sha256": "c05cbe2f548d0af7151cc7cd8b8fcfa2230c4b012ecff7b8697f97ff300ffcaf"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "_m4",
+    "satir_araligi": [
+      39,
+      39
+    ],
+    "sha256": "5c9b010c3b3e3c599a0bb8a4c22776049df2f1d8a4fd1166c6ddf8f7ea2dea7c"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "_p",
+    "satir_araligi": [
+      42,
+      42
+    ],
+    "sha256": "a7d15e07d5a9107d520278ce8901ca2250769ed5838051f3c9833b7e4be065b1"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "_q",
+    "satir_araligi": [
+      40,
+      40
+    ],
+    "sha256": "86d97bd5cc95b5e2bb5103d4b5c854639391a4d035dcbb1e7594f25271ed4e36"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "_renk",
+    "satir_araligi": [
+      46,
+      46
+    ],
+    "sha256": "dec2864c6e2e88ffe084f44875f4402fa880bac034434a59ee92ff4c8f704af3"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "_s",
+    "satir_araligi": [
+      43,
+      43
+    ],
+    "sha256": "3d5d64be628fc4d75c57be2e36cd725232c8eb8e2ac3f7d15a523df31e6a9f85"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "bolge",
+    "satir_araligi": [
+      330,
+      330
+    ],
+    "sha256": "743086cf13d2124888c3c8179c1e256c37e2c371e8e4243259225fc3838d68e0"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "cizCizgi",
+    "satir_araligi": [
+      238,
+      252
+    ],
+    "sha256": "7b43d29f94f892a955f7f99260ce133c4f2de0f8e2d22ee3cf3075a20f1d3a2f"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "cizCubuk",
+    "satir_araligi": [
+      254,
+      263
+    ],
+    "sha256": "dc03433155a6b491e691b777c7bb20f4e3dcf38803f837c2a9fe1123d3cef936"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "cizKadran",
+    "satir_araligi": [
+      296,
+      328
+    ],
+    "sha256": "063d99119b3765e9b79d8a5312715806eab897873485613a4e41178a862d25f7"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "cizYazi",
+    "satir_araligi": [
+      265,
+      278
+    ],
+    "sha256": "c2313a1190ac37ddf6fa651c97db02fd967966d420c1a311dbc2331d14cc8848"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "dokuAl",
+    "satir_araligi": [
+      198,
+      211
+    ],
+    "sha256": "d14fec9f2556eb311260e6a89b450734734f3ed37cc99fdd5f6ae1cccd5d4db5"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "dokuOnbellek",
+    "satir_araligi": [
+      19,
+      19
+    ],
+    "sha256": "377762ddb5d35de23d6bcec7df47c9f7549ab6362664770d20abb6a33686b6bf"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "duvarKonsolu",
+    "satir_araligi": [
+      497,
+      543
+    ],
+    "sha256": "10a33ffeb0c5f7fb13b3f292913087a6aea211d9cc9221c688a9d4334c9914b8"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "ekranMalzemeOnbellek",
+    "satir_araligi": [
+      20,
+      20
+    ],
+    "sha256": "16d8dd1c2c716c9142f52cdf57c6b875e6ecf0445a14ce7907c26951c7abf5d5"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "ekranMalzemesi",
+    "satir_araligi": [
+      171,
+      173
+    ],
+    "sha256": "877dec339ed0d947777b2f8d2756eea64d85a940b8c68147a971eb60f4a7ea47"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "ekranZemini",
+    "satir_araligi": [
+      225,
+      236
+    ],
+    "sha256": "b7cb868f8accf588d2ac50aaafcd17ce04244295fc292deb2c2c16ae08e97571"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "geometriOnbellek",
+    "satir_araligi": [
+      17,
+      17
+    ],
+    "sha256": "5d05ce1dc72dc9d1a13238033d7ce5ba4dd9535e6118c889e3f4cf730ae83700"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "halkaGeo",
+    "satir_araligi": [
+      73,
+      73
+    ],
+    "sha256": "eeeafe90657e146351a47e63a6ad301e8a43f8f9e78151a033d470c61a134409"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "kit",
+    "satir_araligi": [
+      176,
+      194
+    ],
+    "sha256": "a6780242690278c556bb2f205ed38e328c33e79cf486bc3bd73145084a9a7316"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "konsolDokusu",
+    "satir_araligi": [
+      482,
+      494
+    ],
+    "sha256": "f913ad985c856d02b840447d72ee69f954e814d2d7749a9def4afca92394dbac"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "kureGeo",
+    "satir_araligi": [
+      72,
+      72
+    ],
+    "sha256": "8d6c6d24eec7144ae42a05539aeb5b835c045f0c43dc8ad6896d94b80292fda2"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "kutuGeo",
+    "satir_araligi": [
+      65,
+      70
+    ],
+    "sha256": "55cdde5ba862c730f88899b9902c1c7edfa506170ed25bede7515c5398c7d447"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "matris",
+    "satir_araligi": [
+      50,
+      54
+    ],
+    "sha256": "6104a769199597d964ed34bcc43a405c18e0802f65cc854b5654fbfe16f434e5"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "matrisBoru",
+    "satir_araligi": [
+      57,
+      63
+    ],
+    "sha256": "03b706954800695c9cd7962f96eb7be9c1fe69496704d30b828177ec8661a192"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "mobilyaGuncelle",
+    "satir_araligi": [
+      937,
+      939
+    ],
+    "sha256": "f8ee9006f1826729a5b1d64f66f5bca402a84b36e0593ac7a2dbd494175c2e5b"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "onbellekten",
+    "satir_araligi": [
+      22,
+      25
+    ],
+    "sha256": "279350256a7bfd049d4a7ac68bd5660c4e4bea72fb4afefb499d877d516a5abc"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "planOnbellek",
+    "satir_araligi": [
+      18,
+      18
+    ],
+    "sha256": "bf40833b11118a2aafa46c1e91d2fd9d3887358d05ea584f755408991ab53fa4"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "silindirGeo",
+    "satir_araligi": [
+      71,
+      71
+    ],
+    "sha256": "d63af9ded224a0f2c4457f3f08ea2a58f2678959293f1e918f0aec713d7a92e3"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "sinirla",
+    "satir_araligi": [
+      222,
+      222
+    ],
+    "sha256": "ec102cb20234f0599704d3868b6973b368d627625c513e1a3350a9ffa5400540"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "tohum",
+    "satir_araligi": [
+      214,
+      220
+    ],
+    "sha256": "69f949db1884fd99f7ed9efa112d11ba31a17a08c37e4ba6922c45973d0473d9"
+  },
+  {
+    "dosya": "on-yuz/mobilya.js",
+    "sembol": "yildizHaritasiMasasi",
+    "satir_araligi": [
+      718,
+      777
+    ],
+    "sha256": "3013d321306a39d0459c85e72cec44c6d9405ab3162f233ad7b810c7a55ea86b"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "CEO_OLCEK",
+    "satir_araligi": [
+      8,
+      8
+    ],
+    "sha256": "3ca769a6110f155a6d09a9501d45cfd3c056f858c13042fe77c467cf577f5317"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "HASSAS",
+    "satir_araligi": [
+      17,
+      17
+    ],
+    "sha256": "af7541cdf10cc5512fa31ab7e2475d6bf7b77297faa19904e762c8193472d07e"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "IST_OLCEK",
+    "satir_araligi": [
+      7,
+      7
+    ],
+    "sha256": "fef74d447e7c39d9a424dfb9e371952bdbec1e3cde1fc57d522bf83034124671"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "MASA_ARA",
+    "satir_araligi": [
+      11,
+      11
+    ],
+    "sha256": "bc81727bc971121ff115d3df32321d6e53107197240b7c8e8fa697d2a41e1396"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "ODA_D",
+    "satir_araligi": [
+      10,
+      10
+    ],
+    "sha256": "202babf867576c9405f3c1b5e22ed5935fbb4006fc562ab26f6a8f1ccdeaf5fa"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "ODA_W",
+    "satir_araligi": [
+      9,
+      9
+    ],
+    "sha256": "51c6f14a16a9d3e0809500c3120cb2f93bee5b1ffb0b6c591bd7ae60f58c35b1"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "TEMALAR.arastirma",
+    "satir_araligi": [
+      25,
+      25
+    ],
+    "sha256": "a9f99d9bebcc610886ed1bb23535ff8e3461b746f67bcf508afbe71600b36eee"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "YAN_PAY",
+    "satir_araligi": [
+      12,
+      12
+    ],
+    "sha256": "0730ebfe7e0dd052d6b280987e989dd1a02acceb2bfb6b39390a9caafbf70e4a"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "elleYer",
+    "satir_araligi": [
+      45,
+      45
+    ],
+    "sha256": "3889a936a7605d32477022542be9391132e854ddb3a64e57e2b68510f99453b4"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "masaAlanlari",
+    "satir_araligi": [
+      19,
+      19
+    ],
+    "sha256": "579cc611c83aaf1cb9722200a35f4acc3c9f4f875260fca5c360a4ae77258049"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "odaBicimi",
+    "satir_araligi": [
+      165,
+      203
+    ],
+    "sha256": "a1bd07c712f03e5aa0ba2b12dd8a064c288d183c16a9bb2f1937c868dbdc0833"
+  },
+  {
+    "dosya": "on-yuz/yerlesim.js",
+    "sembol": "odaOlcu",
+    "satir_araligi": [
+      47,
+      55
+    ],
+    "sha256": "bda71569f547a47a05e4b75274c7b8d92a508da1726cd98e0d46548104fd4080"
+  }
+]

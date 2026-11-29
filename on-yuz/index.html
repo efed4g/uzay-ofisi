@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uzay Ofisi</title>
+<link rel="icon" href="logo/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="logo/favicon.svg">
+<link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<script src="giris.js"></script>
+<canvas id="sahne"></canvas>
+<div class="vinyet"></div>
+<div id="etiketler"></div>
+
+<header class="ustbar">
+  <div class="marka"><img class="logo" src="logo/gece-vardiyasi-sade.svg" width="36" height="36" alt="Gece Vardiyası"><b id="marka">Uzay Ofisi</b><small>UZAY OFİSİ</small></div>
+  <nav class="sekmeler" id="sekmeler">
+    <button data-sekme="ofis" class="secili">Ofis</button>
+    <button data-sekme="odalar">Odalar</button>
+    <button data-sekme="hafiza">Hafıza</button>
+    <button data-sekme="maliyet">Maliyet</button>
+  </nav>
+  <div class="bosluk"></div>
+  <button class="kullanim" id="kullanim" type="button" aria-expanded="false" aria-controls="kullanimAcilir" title="Claude kullanımı">
+    <span class="kul-olcu" id="kulBes"><span>5 sa</span><b>—</b><i></i></span>
+    <span class="kul-olcu" id="kulHafta"><span>Hafta</span><b>—</b><i></i></span>
+    <small class="kul-alt" id="kulAlt">kullanım alınıyor…</small>
+  </button>
+  <button class="dugme yarim-dugme" id="yarimDugme" type="button" hidden aria-expanded="false" aria-controls="yarimAcilir" aria-label="Yarım kalan işler"><span class="yd-yazi">Yarım kaldı</span> <span class="sayac" id="yarimSayi">0</span></button>
+  <div class="hap"><span class="nokta" id="aktifNokta"></span><b id="aktif">0</b> ajan çalışıyor</div>
+  <span class="saat" id="saat"></span>
+  <button class="dugme" id="genel">Genel bakış</button>
+</header>
+
+<section class="selam cam" id="selam">
+  <div class="tarih" id="tarih"></div>
+  <h1 id="selamBaslik">Merhaba.</h1>
+  <p id="selamMetin">Ofis yükleniyor…</p>
+</section>
+
+<aside class="sag">
+  <section class="kutu cam ceo-kutu">
+    <div class="bas"><div><h2>CEO soruyor</h2><small id="ceoAlt">gözden geçirmeni bekleyen yok</small></div><button class="koyu" id="hepsiniOnayla">Hepsini onayla</button></div>
+    <div class="kartlar" id="kartlar"></div>
+  </section>
+  <section class="kutu cam akis-kutu">
+    <div class="bas"><h2>Ajanların az önce yaptıkları</h2><span class="canli-rozet"><span class="nokta canli"></span>Canlı</span></div>
+    <ul class="akis" id="akis"></ul>
+  </section>
+</aside>
+
+<aside class="panel cam" id="panel" aria-live="polite"></aside>
+<section class="sayfa cam" id="sayfa"></section>
+
+<form class="komut cam" id="komut" autocomplete="off">
+  <span class="ceo-ikon">CEO</span>
+  <input id="komutGir" maxlength="2000" placeholder="CEO'ya derdini anlat…">
+  <small class="komut-sayac" id="komutSayac" hidden></small>
+  <button class="gonder" id="komutGonder" type="submit">Gönder</button>
+</form>
+<div class="acilir cam" id="kullanimAcilir" role="region" aria-label="Claude kullanımı" hidden></div>
+<div class="acilir cam" id="yarimAcilir" role="region" aria-label="Yarım kalan işler" hidden></div>
+<div class="sinir-arka" id="sinirArka" hidden></div>
+<div class="tost cam" id="tost" role="status" aria-live="polite"></div>
+<div class="mod" id="mod"><span class="nokta"></span><span id="modYazi">Canlı</span></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { karakterOlustur, karakterTuru, hareketAyarla } from './karakterler/karakter.js';
+import { pozKur } from './karakterler/poz.js';
+import { portreleriUret } from './karakterler/portre.js';
+import { dekorKur } from './dekor.js';
+import { RENK, uzayKur, isiklariKur, zeminMalzemesi, modulKur, koridorlariKur, calismaIstasyonu, cekirdekKur } from './istasyon.js';
+import { $, el, TOKEN_ALAN, getJSON, postJSON, kisaSayi, saatYazi, temizMetin, detayAyir, kisa, eylemYaz, terminalEylem } from './yardimci.js';
+import { IST_OLCEK, CEO_OLCEK, yerlesimHesapla, kadrajHesapla, baglantilariHesapla } from './yerlesim.js';
+import { demoKur } from './demo/demo.js';
+import { duvarSistemiKur } from './sahne/duvar-sistemi.js';
+import { zeminTonuKur, gorevArmalariKur } from './sahne/oda-kimligi.js';
+import { derinlikKur } from './sahne/derin-gok.js';
+import { tezgahlariKur } from './sahne/tezgah.js';
+import { panellerBagla, panelKapat, panelAjanId, ajanPaneli, odaPaneli, panelYenile, panelCanliYenile, panelTokenYenile, sekmeAc, sekmeYenile,
+  kullanimBasla, kullanimTazele, yarimTazele, sinirliIstek, yarimNedenMetni,
+  CEO_MESAJ_SINIRI, ajanlarVerisi, sayacBagla, sohbetTazele, sohbetBekleyenKur, sohbetBekleyenBirak, sohbetDemoCevap, sohbetiAc, fikirTazele, fikirDurumAdi } from './paneller.js';
+// Dosya düzeni: stil.css (görünüm) · giris.js (açılış animasyonu) · yardimci.js (saf yardımcılar) · yerlesim.js (oda ölçüsü, yerleşim, tüp bağlantıları, kadraj) ·
+// paneller.js (ajan/oda paneli, sekmeler, kullanım göstergesi, yarım işler, sınır penceresi) · demo.js (demo motoru) · istasyon.js (modül, tüp), dekor.js + mobilya.js (eşyalar),
+// tezgah.js (ekip tezgâhı, kablo omurgası), duvar-sistemi.js (lambri, ray, taç), oda-kimligi.js (zemin tonu, armalar), derin-gok.js (derin gök),
+// karakter.js, poz.js, portre.js (karakterler).
+
+const PARAM = new URLSearchParams(location.search);
+const DEMO = PARAM.get('demo') === '1';
+const OTO = PARAM.get('oto') !== '0';
+const AZ_HAREKET = matchMedia('(prefers-reduced-motion: reduce)').matches || PARAM.get('hareket') === 'az';
+const HAREKET = AZ_HAREKET ? .15 : 1;
+hareketAyarla(HAREKET);
+// Geri dönüş anahtarları: ?yerlesim=eski bugünkü halka yerleşimi, ?masa=eski 2.6 aralıklı ayrı masalar.
+const YERLESIM_ESKI = PARAM.get('yerlesim') === 'eski';
+const MASA_ESKI = PARAM.get('masa') === 'eski';
+const DENETIM = PARAM.get('denetim') === '1';
+const TOKEN = new Map();   // ajanId -> {toplam, girdi, cikti, onbellek_yazma, onbellek_okuma, ofis_toplam, terminal_toplam}
+const SAYFA_ACILIS = Date.now();
+
+/* ---------- odalar ve ajanlar: ölçü ve yerleşim yerlesim.js'te; ODALAR / AJANLAR aşağıda bir kez kurulur ---------- */
+const ajanRenk = id => { const a = AJANLAR.find(x => x.id === id), o = a && ODALAR.find(x => x.id === a.oda); return a?.renk || o?.vurgu || '#8793ab'; };
+const odaBul = id => ODALAR.find(o => o.id === id);
+const ajanBul = id => AJANLAR.find(a => a.id === id);
+
+/* ---------- ses ---------- */
+let ses = null;
+const sesAc = () => { if (!ses) { try { ses = new AudioContext(); } catch { ses = null; } } return ses; };
+function ton(frek, sure = .09, hacim = .05, tip = 'sine', gecikme = 0, kayma = 1) {
+  const c = ses; if (!c) return;
+  const t = c.currentTime + gecikme;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = tip; o.frequency.setValueAtTime(frek, t); o.frequency.exponentialRampToValueAtTime(frek * kayma, t + sure);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(hacim, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + sure);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + sure + .02);
+}
+const SES = {
+  uzerinde: (() => { let son = 0; return () => { const t = performance.now(); if (t - son < 140) return; son = t; ton(1318, .07, .04, 'sine', 0, 1.12); }; })(),
+  tik: () => ton(720, .07, .05, 'triangle', 0, 1.3),
+  gonder: () => { ton(523, .12, .05, 'sine'); ton(784, .16, .045, 'sine', .07); },
+  uyan: () => ton(392, .18, .035, 'sine', 0, 1.6),
+  bitti: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, .16, .04, 'sine', i * .06)),
+  hafiza: () => [880, 1320].forEach((f, i) => ton(f, .3, .03, 'sine', i * .09)),
+};
+addEventListener('pointerdown', sesAc);
+addEventListener('keydown', sesAc);
+addEventListener('pointerdown', () => { if (ses && ses.state === 'suspended') ses.resume(); });
+
+/* ---------- three kurulum ---------- */
+const tuval = $('sahne');
+// Ekran kaydı gibi bellek baskısı olan durumlar için: varsayılan 1,5x; ?hafif=1 → 1x, küçük gölge, antialias yok.
+const HAFIF = new URLSearchParams(location.search).has('hafif');
+const renderer = new THREE.WebGLRenderer({ canvas:tuval, antialias:!HAFIF, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, HAFIF ? 1 : 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const uzay = uzayKur(scene, { hafif:HAFIF });
+
+const camera = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, 1, 400);
+const GENEL = { poz:new THREE.Vector3(36.5, 52.5, 65.5), hedef:new THREE.Vector3(.6, 0, 3.4) };
+camera.position.copy(GENEL.poz);
+function gorusKaydir() {
+  // sahneyi sağ kolon ile selamlama kartının arasındaki boşluğa ortala
+  camera.aspect = innerWidth / innerHeight;
+  camera.setViewOffset(innerWidth, innerHeight, Math.round(innerWidth * .085), -Math.round(innerHeight * .015), innerWidth, innerHeight);
+  camera.updateProjectionMatrix();
+}
+gorusKaydir();
+
+const controls = new OrbitControls(camera, tuval);
+controls.target.copy(GENEL.hedef);
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.minPolarAngle = .45; controls.maxPolarAngle = 1.05;
+controls.minDistance = 14; controls.maxDistance = 100;
+controls.screenSpacePanning = false;
+const SINIR = { x0:-24, x1:24, z0:-16, z1:16 };   // yerleşim kurulunca kaideye göre güncellenir
+controls.addEventListener('change', () => {
+  controls.target.x = THREE.MathUtils.clamp(controls.target.x, SINIR.x0, SINIR.x1);
+  controls.target.z = THREE.MathUtils.clamp(controls.target.z, SINIR.z0, SINIR.z1);
+  controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 2);
+});
+
+const { gunes } = isiklariKur(scene, { hafif:HAFIF });
+
+/* ---------- yardımcılar ---------- */
+const malzemeler = new Map();
+const mat = (renk, ek = {}) => {
+  const k = renk + JSON.stringify(ek);
+  if (!malzemeler.has(k)) malzemeler.set(k, new THREE.MeshStandardMaterial({ color:renk, roughness:.86, metalness:0, ...ek }));
+  return malzemeler.get(k);
+};
+const geoCache = new Map();
+const yuvarlak = (w, h, d, r = .06, s = 2) => {
+  const k = [w, h, d, r, s].join('|');
+  if (!geoCache.has(k)) geoCache.set(k, new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001)));
+  return geoCache.get(k);
+};
+function kutu(parent, w, h, d, renk, x, y, z, r = .06, golge = true) {
+  const m = new THREE.Mesh(yuvarlak(w, h, d, r), typeof renk === 'string' ? mat(renk) : renk);
+  m.position.set(x, y, z); m.castShadow = golge; m.receiveShadow = true; parent.add(m); return m;
+}
+function tuvalDoku(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { c, ctx:c.getContext('2d'), t };
+}
+function yuvarlakDikdortgen(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function kisalt(ctx, s, w) { if (ctx.measureText(s).width <= w) return s; while (s.length > 2 && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
+
+await Promise.race([
+  Promise.all([document.fonts.load('600 40px "Space Grotesk"'), document.fonts.load('500 20px Inter'), document.fonts.load('600 20px Inter')]),
+  new Promise(r => setTimeout(r, 1800)),
+]).catch(() => {});
+
+/* ---------- ajan listesini al (sahne bundan kurulur) ---------- */
+let demoVeri = null;
+async function ajanlariYukle() {
+  if (DEMO) { demoVeri = await getJSON('demo/demo-veri.json'); return demoVeri; }
+  return getJSON('/api/ajanlar');
+}
+let apiAjanlar = [], apiOdalar = [], apiAyarlar = {};
+try {
+  const v = await ajanlariYukle();
+  apiAjanlar = Array.isArray(v.ajanlar) ? v.ajanlar : [];
+  apiOdalar = Array.isArray(v.odalar) ? v.odalar : [];
+  apiAyarlar = v.ayarlar && typeof v.ayarlar === 'object' ? v.ayarlar : {};
+  ajanlarVerisi(v);   // site klasörleri ve Codex sayacı (demo-veri.json'da yok: boş kalır)
+} catch { apiAjanlar = []; }
+// odalar ve ajanların masa yerleri (yerlesim.js); ikisi de burada bir kez kurulur, sonra değişmez
+const { odalar:ODALAR, ajanlar:AJANLAR } = yerlesimHesapla(apiAjanlar, apiOdalar, { hizali:!YERLESIM_ESKI, tezgah:!MASA_ESKI });
+const KULLANICI = String(apiAyarlar.kullanici || '').slice(0, 40);
+const MARKA = String(apiAyarlar.marka || 'Uzay Ofisi').slice(0, 40);
+const SEN = KULLANICI || 'Sen';
+document.title = MARKA; $('marka').textContent = MARKA;
+
+/* ---------- genel bakış kadrajı + güneş gölgesi: yerleşimin kutusundan (yerlesim.js) ---------- */
+const KADRAJ = kadrajHesapla(ODALAR);
+GENEL.hedef.set(KADRAJ.hedef.x, KADRAJ.hedef.y, KADRAJ.hedef.z);
+GENEL.poz.set(KADRAJ.poz.x, KADRAJ.poz.y, KADRAJ.poz.z);
+camera.position.copy(GENEL.poz); controls.target.copy(GENEL.hedef);
+camera.far = KADRAJ.uzak; gorusKaydir();
+controls.maxDistance = KADRAJ.enUzak;
+Object.assign(SINIR, KADRAJ.sinir);
+gunes.position.set(KADRAJ.gunes.x, KADRAJ.gunes.y, KADRAJ.gunes.z);
+gunes.target.position.set(KADRAJ.merkez.x, 0, KADRAJ.merkez.z); scene.add(gunes.target);
+Object.assign(gunes.shadow.camera, KADRAJ.golge);
+gunes.shadow.camera.updateProjectionMatrix();
+
+/* ---------- odalar ---------- */
+const secilebilir = [];
+const altMasaVar = ajanBul('veri')?.oda === 'veri' && AJANLAR.filter(a => a.oda === 'veri').length === 1;
+const ekranlar = AJANLAR.filter(a => !odaBul(a.oda).cam && !a.ayak).map(a => ({ oda:a.oda, x:a.x }));
+if (altMasaVar) ekranlar.push({ oda:'veri', x:-1.5 }, { oda:'veri', x:3.8 });
+const { tupler } = baglantilariHesapla(ODALAR, ekranlar, { hizali:!YERLESIM_ESKI });   // kapıdan kapıya tüp rotaları (yerlesim.js)
+function odaAltYazi(oda) {
+  const n = AJANLAR.filter(a => a.oda === oda.id).length;
+  if (oda.id === 'ceo') return 'Yalnız onunla konuşursun';
+  return n + ' ajan · ' + (AJANLAR.find(a => a.oda === oda.id)?.ne_zaman_metin || 'istek gelince');
+}
+function zeminCiz(oda) {
+  const { ctx, t } = oda.zeminDoku;
+  const n = AJANLAR.filter(a => a.oda === oda.id).length;
+  const m = AJANLAR.filter(a => a.oda === oda.id && a.durum && a.durum !== 'uyku' && a.durum !== 'bitti').length;
+  const anahtar = n + '|' + m; if (oda.zeminAnahtar === anahtar) return; oda.zeminAnahtar = anahtar;
+  ctx.clearRect(0, 0, 1024, 160);
+  ctx.fillStyle = 'rgba(22,30,46,.82)';
+  ctx.font = '600 60px "Space Grotesk"';
+  ctx.letterSpacing = '4px';
+  ctx.fillText(oda.ad.toLocaleUpperCase('tr-TR'), 8, 68);
+  ctx.letterSpacing = '0px';
+  // rozet: N ajan · M çalışıyor
+  const yazi = oda.id === 'ceo' ? 'Yalnız onunla konuşursun' : n + ' ajan · ' + m + ' çalışıyor';
+  ctx.font = '600 32px Inter';
+  const w = ctx.measureText(yazi).width + 44;
+  ctx.fillStyle = m ? 'rgba(255,138,61,.95)' : 'rgba(255,255,255,.62)';
+  yuvarlakDikdortgen(ctx, 8, 92, w, 52, 26); ctx.fill();
+  ctx.fillStyle = m ? '#1b1206' : 'rgba(40,52,74,.92)';
+  ctx.fillText(yazi, 30, 129);
+  t.needsUpdate = true;
+}
+function zeminYazisi(oda, g) {
+  oda.zeminDoku = tuvalDoku(1024, 160);
+  const { t } = oda.zeminDoku;
+  zeminCiz(oda);
+  const yer = oda.zeminYazi;   // yerleşimden (oda-yerel orta + genişlik); yoksa ön-sol köşe
+  const gen = yer?.gen ?? Math.min(oda.w - 1.2, 9.2);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(gen, gen * 160 / 1024), new THREE.MeshBasicMaterial({ map:t, transparent:true, depthWrite:false }));
+  m.rotation.x = -Math.PI / 2;
+  if (yer) m.position.set(yer.x, .125, yer.z); else m.position.set(-oda.w / 2 + .6 + gen / 2, .125, oda.d / 2 - .85);
+  g.add(m);
+}
+function odaKur(oda) {
+  const g = new THREE.Group(); g.position.set(oda.cx, 0, oda.cz); scene.add(g); oda.grup = g;
+  // modül tabanı istasyon.js'ten gelir (çokgen taban); gelmezse sınır kutusu kadar yuvarlatılmış döşeme
+  let zemin = modulKur(g, oda, { hafif:HAFIF })?.zemin;
+  if (!zemin) { zemin = new THREE.Mesh(yuvarlak(oda.w, .2, oda.d, .08), zeminMalzemesi(oda)); zemin.position.y = .01; zemin.receiveShadow = true; g.add(zemin); }
+  zemin.userData.oda = oda.id; oda.zemin3d = zemin; secilebilir.push(zemin);
+  zeminYazisi(oda, g);
+  oda.ilkDekor = g.children.length;   // bundan sonrası eşya: geniş odada kenara yaslanır
+}
+ODALAR.forEach(odaKur);
+koridorlariKur(scene, tupler, { hafif:HAFIF });
+// dekor masaların ve yürüme yollarının üstüne eşya koymasın: oda-yerel masa yerleri (veri odasının alt masaları dahil)
+const masalar = AJANLAR.map(a => { const o = odaBul(a.oda); return { oda:a.oda, x:a.x, lz:lzHesap(o, a), ayak:!!(o.cam || a.ayak), olcek:a.id === 'ceo' ? CEO_OLCEK : IST_OLCEK, yan:a.tezgahYan }; });
+if (altMasaVar) [-1.5, 3.8].forEach(x => masalar.push({ oda:'veri', x, lz:-odaBul('veri').d / 2 + 2.15, ayak:false, olcek:IST_OLCEK }));
+const dekor = dekorKur(ODALAR, { hafif:HAFIF, masalar, denetim:DENETIM, tezgah:!MASA_ESKI });
+// Ekip tezgâhı: ikililer için ortak ped, orta ayak, birleşim kapağı; her masa için kablo omurgası (?masa=eski'de kurulmaz).
+if (!MASA_ESKI) tezgahlariKur(ODALAR, AJANLAR);
+// Duvar sistemi (lambri, ray, renk kodlu taç + "yayında" ışığı) ve oda zemin tonu; Araştırma odasına uygulanmaz.
+const duvarlar = duvarSistemiKur(ODALAR, AJANLAR, { hafif:HAFIF });
+zeminTonuKur(ODALAR, RENK.guverte);
+gorevArmalariKur(ODALAR, { hafif:HAFIF });   // arka duvar tepesinde oda armaları (Araştırma hariç)
+// Derin gök: Samanyolu bandı, arka ışık, parlak yıldızlar, paralaks tozu, uzak işaret ışıkları (uzayKur'a dokunmaz).
+const istasyonMerkezi = new THREE.Vector3(KADRAJ.merkez.x, 0, KADRAJ.merkez.z);
+const derinGok = derinlikKur(scene, { hafif:HAFIF, merkez:istasyonMerkezi, pikselOrani:renderer.getPixelRatio() });
+derinGok.haleyiYerlestir(camera, istasyonMerkezi);
+
+// genişleyen odada eşyalar kenara yaslanır: duvar/zemin dışındaki parça, taban ölçüden taşan kadar dışa kayar
+ODALAR.forEach(o => {
+  const ex = (o.w - o.w0) / 2, ez = (o.d - o.d0) / 2; if (!ex && !ez) return;
+  o.grup.children.slice(o.ilkDekor).forEach(c => {
+    if (Math.abs(c.position.x) > .6) c.position.x += Math.sign(c.position.x) * ex;
+    if (Math.abs(c.position.z) > .6) c.position.z += Math.sign(c.position.z) * ez;
+  });
+});
+
+/* ---------- hafıza çekirdeği (CEO odası) ---------- */
+// yeri yerleşimden gelir (hub içinde, oda-yerel); yoksa CEO masasının solu
+const ceoOdasi = odaBul('ceo');
+const CEKIRDEK = ceoOdasi.cekirdek
+  ? new THREE.Vector3(ceoOdasi.cx + ceoOdasi.cekirdek[0], ceoOdasi.cekirdek[1], ceoOdasi.cz + ceoOdasi.cekirdek[2])
+  : new THREE.Vector3(-4.6, 1.75, .6);
+const cekirdek = { ...cekirdekKur(scene, CEKIRDEK), parla:0, dusun:false };
+const cekirdekParla = (guc = 1) => { cekirdek.parla = Math.max(cekirdek.parla, guc); };
+
+/* çekirdekten odalara ince çizgiler + ışık akışı */
+const hatlar = new Map();
+const akanlar = [];
+const isikDoku = (() => {
+  const { ctx, t } = tuvalDoku(64, 64);
+  const gr = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,170,110,.9)'); gr.addColorStop(1, 'rgba(255,138,61,0)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, 64, 64); t.needsUpdate = true; return t;
+})();
+ODALAR.filter(o => o.id !== 'ceo').forEach(o => {
+  const son = new THREE.Vector3(o.cx, 2.95, o.cz + (o.cz < 0 ? 1.2 : -1.2));
+  const bas = CEKIRDEK.clone();
+  const orta = bas.clone().lerp(son, .5); orta.y = 4.6 + bas.distanceTo(son) * .06;
+  const egri = new THREE.QuadraticBezierCurve3(bas, orta, son);
+  const cizgi = new THREE.Line(new THREE.BufferGeometry().setFromPoints(egri.getPoints(60)),
+    new THREE.LineDashedMaterial({ color:'#62d6ff', transparent:true, opacity:.35, dashSize:.35, gapSize:.22 }));
+  cizgi.computeLineDistances(); scene.add(cizgi);
+  const uc = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 8), new THREE.MeshBasicMaterial({ color:'#62d6ff', transparent:true, opacity:.75 }));
+  uc.position.copy(son); scene.add(uc);
+  hatlar.set(o.id, { egri, cizgi, sonAkis:0 });
+});
+function isikAkit(odaId, ters = false, renk = '#ff8a3d') {
+  const h = hatlar.get(odaId); if (!h) return;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:isikDoku, color:renk, transparent:true, depthWrite:false }));
+  s.scale.setScalar(.9); scene.add(s);
+  akanlar.push({ s, h, t:0, ters });
+}
+function akisGuncelle(dt) {
+  for (let i = akanlar.length - 1; i >= 0; i--) {
+    const a = akanlar[i];
+    a.t += dt / 1.4;
+    const k = a.ters ? 1 - a.t : a.t;
+    a.s.position.copy(a.h.egri.getPoint(THREE.MathUtils.clamp(k, 0, 1)));
+    a.s.material.opacity = Math.sin(Math.min(1, a.t) * Math.PI) * .95 + .05;
+    if (a.t >= 1) { scene.remove(a.s); a.s.material.dispose(); akanlar.splice(i, 1); if (a.ters) cekirdekParla(.35); }
+  }
+}
+
+/* ---------- duvar sayı panosu (CEO odası) ---------- */
+const pano = tuvalDoku(720, 400);
+const panoVeri = { kosu:0, calisan:0, uyuyan:0, maliyet:null };
+function panoCiz() {
+  const { ctx } = pano;
+  ctx.fillStyle = '#0b1426'; ctx.fillRect(0, 0, 720, 400);
+  ctx.fillStyle = '#8fa3c4'; ctx.font = '600 24px Inter'; ctx.fillText(MARKA + ' · bugün', 36, 52);
+  ctx.fillStyle = '#ff8a3d'; ctx.beginPath(); ctx.arc(680, 44, 8, 0, Math.PI * 2); ctx.fill();
+  const kutucuk = (x, y, deger, etiket) => {
+    ctx.fillStyle = '#e8eef9'; ctx.font = '700 84px "Space Grotesk"'; ctx.fillText(String(deger), x, y);
+    ctx.fillStyle = '#8793ab'; ctx.font = '500 22px Inter'; ctx.fillText(etiket, x, y + 34);
+  };
+  kutucuk(36, 172, panoVeri.kosu, 'iş bitti');
+  kutucuk(260, 172, panoVeri.calisan, 'çalışıyor');
+  kutucuk(484, 172, panoVeri.uyuyan, 'uyuyor');
+  ctx.fillStyle = '#1c2a47'; ctx.fillRect(36, 246, 648, 2);
+  ctx.fillStyle = '#e8eef9'; ctx.font = '700 64px "Space Grotesk"'; ctx.fillText('0 token', 36, 336);
+  ctx.fillStyle = '#8793ab'; ctx.font = '500 22px Inter'; ctx.fillText('boşta harcama · iş gelince uyanır', 36, 370);
+  pano.t.needsUpdate = true;
+}
+(() => {
+  const g = ceoOdasi.grup;
+  const [px, py, pz] = ceoOdasi.pano ?? [7.2, 2.0, -2.9];   // yerleşimden (oda-yerel pano ortası, +z'ye bakar)
+  const w = 3.4, h = w * 400 / 720;
+  kutu(g, .1, 1.9, .1, RENK.grafit, px - 1.6, .95, pz, .03); kutu(g, .1, 1.9, .1, RENK.grafit, px + 1.6, .95, pz, .03);
+  kutu(g, w + .16, h + .16, .08, RENK.grafit, px, py, pz, .03);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map:pano.t, toneMapped:false }));
+  m.position.set(px, py, pz + .05); g.add(m);
+})();
+panoCiz();
+
+/* ---------- uyku işareti ---------- */
+const zDoku = (() => {
+  const { ctx, t } = tuvalDoku(64, 64);
+  ctx.font = '700 46px "Space Grotesk"'; ctx.fillStyle = '#c8ecff'; ctx.shadowColor = 'rgba(98,214,255,.7)'; ctx.shadowBlur = 6;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Z', 32, 34); t.needsUpdate = true; return t;
+})();
+
+/* ---------- ekran çizimleri (gerçek durumdan) ---------- */
+const EW = 416, EH = 240;
+function ekranCiz(a) {
+  const { ctx } = a.ekran;
+  if (a.durum === 'uyku') {
+    const eg = ctx.createLinearGradient(0, 0, EW, EH);
+    eg.addColorStop(0, '#0a1224'); eg.addColorStop(1, ajanRenk(a.id));
+    ctx.fillStyle = '#0a1224'; ctx.fillRect(0, 0, EW, EH);
+    ctx.globalAlpha = .35; ctx.fillStyle = eg; ctx.fillRect(0, 0, EW, EH); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#dfe9fb'; ctx.font = '600 22px Inter'; ctx.fillText(kisalt(ctx, a.ad, EW - 52), 26, 48);
+    ctx.font = '500 18px Inter'; ctx.fillText(uykuMetni(a), 26, 78);
+    if (a.sonOzet) { ctx.fillStyle = 'rgba(223,233,251,.7)'; ctx.font = '500 15px Inter'; ctx.fillText(kisalt(ctx, 'son iş: ' + a.sonOzet, EW - 52), 26, 200); }
+    return;
+  }
+  ctx.fillStyle = '#0d1628'; ctx.fillRect(0, 0, EW, EH);
+  ctx.fillStyle = a.durum === 'bitti' ? '#3fbf8a' : '#ff8a3d'; ctx.fillRect(0, 0, EW, 46);
+  ctx.fillStyle = '#10131c'; ctx.font = '600 20px Inter'; ctx.fillText(kisalt(ctx, a.ad, EW - 170), 22, 30);
+  ctx.font = '500 15px Inter'; ctx.textAlign = 'right';
+  ctx.fillText(a.durum === 'bitti' ? 'BİTTİ' : a.durum === 'dusunuyor' ? 'DÜŞÜNÜYOR' : 'ÇALIŞIYOR · ' + gecenSn(a) + ' sn', EW - 22, 29); ctx.textAlign = 'left';
+  if (a.durum === 'bitti') {
+    ctx.fillStyle = '#5fd8a2'; ctx.font = '700 64px "Space Grotesk"'; ctx.fillText('✓', 22, 150);
+    ctx.fillStyle = '#e8eef9'; ctx.font = '600 20px Inter'; ctx.fillText(kisalt(ctx, a.is || 'iş bitti', EW - 110), 86, 118);
+    ctx.fillStyle = '#9fb0cc'; ctx.font = '500 17px Inter'; ctx.fillText((a.sonSure ?? '?') + ' sn · uykuya dönüyor', 86, 146);
+    return;
+  }
+  ctx.fillStyle = '#8fa0bb'; ctx.font = '500 16px Inter'; ctx.fillText(kisalt(ctx, a.is || '', EW - 44), 22, 76);
+  ctx.fillStyle = '#ffa869'; ctx.font = '600 21px Inter'; ctx.fillText(kisalt(ctx, a.eylem || 'başlıyor…', EW - 44), 22, 108);
+  ctx.fillStyle = '#9fb0cc'; ctx.font = '500 15px ui-monospace, Menlo, monospace';
+  (a.adimlar || []).slice(-3).forEach((s, i) => ctx.fillText(kisalt(ctx, '· ' + s, EW - 44), 22, 142 + i * 22));
+  const yuz = (performance.now() / 1400) % 1;
+  ctx.fillStyle = '#1c2a47'; yuvarlakDikdortgen(ctx, 22, 214, EW - 44, 8, 4); ctx.fill();
+  ctx.fillStyle = '#ff8a3d'; yuvarlakDikdortgen(ctx, 22 + (EW - 44 - 90) * yuz, 214, 90, 8, 4); ctx.fill();
+}
+function altMasaCiz(m) {
+  const { ctx } = m.ekran;
+  const v = ajanBul('veri'); const calisiyor = v && v.durum !== 'uyku';
+  ctx.fillStyle = '#0a111f'; ctx.fillRect(0, 0, EW, EH);
+  ctx.fillStyle = calisiyor ? '#ff8a3d' : '#16233b'; ctx.fillRect(0, 0, EW, 40);
+  ctx.fillStyle = calisiyor ? '#10131c' : '#9fb0cc'; ctx.font = '600 17px Inter'; ctx.fillText(m.ad, 18, 26);
+  ctx.textAlign = 'right'; ctx.font = '500 14px Inter';
+  ctx.fillText(calisiyor ? 'Veri ajanı çalışıyor' : 'alt masa · uyuyor', EW - 18, 26); ctx.textAlign = 'left';
+  ctx.font = '500 15px ui-monospace, Menlo, monospace';
+  const satirlar = (v?.adimlar || []).slice(-7);
+  if (!satirlar.length) { ctx.fillStyle = '#8793ab'; ctx.fillText('olay yok · 0 token', 18, 72); return; }
+  satirlar.forEach((s, i, arr) => { ctx.fillStyle = i === arr.length - 1 ? '#ffa869' : '#9fb0cc'; ctx.fillText(kisalt(ctx, s, EW - 36), 18, 70 + i * 23); });
+}
+const gecenSn = a => a.t0 ? Math.max(0, Math.round((Date.now() - a.t0) / 1000)) : 0;
+
+/* ---------- çalışma istasyonu + karakter kurulumu ---------- */
+function masaKur(g, oda, ez, ayak, ek = {}) {
+  const ekran = tuvalDoku(EW, EH);
+  const ist = calismaIstasyonu(g, { ekranDoku:ekran.t, ez, ayak, vurgu:oda.vurgu, ...ek });
+  return { ekran, ...ist };
+}
+function lzHesap(oda, yer) { return yer.lz ?? (oda.cam ? -.6 : -oda.d / 2 + 2.15); }
+function ajanKur(a) {
+  const oda = odaBul(a.oda);
+  const g = new THREE.Group();
+  const lz = lzHesap(oda, a);
+  g.position.set(oda.cx + a.x, .1, oda.cz + lz);
+  scene.add(g); a.grup = g;
+  const olcek = a.id === 'ceo' ? CEO_OLCEK : IST_OLCEK;
+  g.scale.setScalar(olcek);
+  const tur = karakterTuru(a.id, a.oda, a.karakter_turu);
+  const ayak = oda.cam || a.ayak;
+  const ez = ayak ? -1.55 : -oda.d / 2 + .25 - lz;
+  const ist = masaKur(g, oda, ez, ayak, { ceo:a.id === 'ceo', robot:tur === 'robot', olcek, ic:a.tezgahYan });
+  a.ekran = ist.ekran; a.lamba = ist.lamba; a.holo = ist.holo;
+  a.karakter = karakterOlustur({ tur, ajanId:a.id });
+  a.karakter.group.position.set(0, .56, 0); g.add(a.karakter.group);
+  if (a.id === 'bekci') bekciEkle(g);
+  a.zler = [0, 1, 2].map(() => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:zDoku, transparent:true, depthWrite:false }));
+    s.scale.setScalar(.3); g.add(s); return s;
+  });
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.4, 2.4), new THREE.MeshBasicMaterial());
+  hit.visible = false; hit.position.set(0, 1.2, .4); hit.userData.ajan = a.id; g.add(hit); secilebilir.push(hit); a.hit = hit;
+  Object.assign(a, { durum:'uyku', is:'', eylem:'', adimlar:[], faz:Math.random() * 6, ekranZaman:0 });
+  ekranCiz(a); a.ekran.t.needsUpdate = true;
+}
+function bekciEkle(g) {
+  // nöbet feneri: masanın ön sağ köşesinde turuncu ışıklı küçük işaret
+  const x = .78, z = 1.2;
+  kutu(g, .2, .04, .2, RENK.grafit, x, .88, z, .02);
+  const fener = new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, .2, 14), mat(RENK.turuncu, { emissive:RENK.turuncu, emissiveIntensity:.9 }));
+  fener.position.set(x, 1.0, z); g.add(fener);
+  kutu(g, .22, .04, .22, RENK.grafit, x, 1.12, z, .02);
+}
+AJANLAR.forEach(ajanKur);
+// Panel portreleri sahnedeki sabit karakter kimliğinden üretilir.
+// Not (29 Kasım 2026): Üretimi ilk kareden sonraya ertelemek denendi; aynı tarayıcıda dönüşümlü ölçümde ilk kare
+// öne gelmedi (portre çizicisi ekran kartı derleyicisini önceden ısıtıyor), avatarlar da sonradan değiştiği için geri alındı.
+const PORTRE = portreleriUret(AJANLAR, {
+  tur:a => karakterTuru(a.id, a.oda, a.karakter_turu),
+  renk:a => odaBul(a.oda)?.vurgu || '#62d6ff',
+});
+// veri odası alt masaları: robotsuz, aynı ajanın olaylarını gösterir
+const altMasalar = [];
+if (altMasaVar) {
+  const oda = odaBul('veri');
+  [['Kaynak taraması', -1.5], ['Link deposu', 3.8]].forEach(([ad, x]) => {
+    const g = new THREE.Group(); const lz = -oda.d / 2 + 2.15;
+    g.position.set(oda.cx + x, .1, oda.cz + lz); g.scale.setScalar(IST_OLCEK); scene.add(g);
+    const { ekran } = masaKur(g, oda, -oda.d / 2 + .25 - lz, false, { olcek:IST_OLCEK });
+    altMasalar.push({ ad, ekran, zaman:0 });
+  });
+}
+
+/* ---------- arayüz durumu ---------- */
+let sayac = { bugun_kosu:0, aktif_ajan:0, toplam_maliyet_usd:0, kosular:[] };
+/* ---------- günlük token sayacı (yalnız gerçek usage; maliyet yok) ---------- */
+function tokenDisari(g) {          // olaydaki {ofis:{4 alan}, terminal:{4 alan}} → API biçimi
+  const o = g?.ofis || {}, t = g?.terminal || {};
+  const al = (u, k) => Number(u[k]) || 0, top = u => TOKEN_ALAN.reduce((s, k) => s + al(u, k), 0);
+  const h = k => al(o, k) + al(t, k);
+  return { girdi:h('input_tokens'), cikti:h('output_tokens'), onbellek_yazma:h('cache_creation_input_tokens'),
+    onbellek_okuma:h('cache_read_input_tokens'), ofis_toplam:top(o), terminal_toplam:top(t), toplam:top(o) + top(t) };
+}
+function tokenAl(id) { return TOKEN.get(id) || { toplam:0, girdi:0, cikti:0, onbellek_yazma:0, onbellek_okuma:0, ofis_toplam:0, terminal_toplam:0 }; }
+function tokenGenel() { let t = 0; TOKEN.forEach(v => { t += v.toplam || 0; }); return t; }
+let tokenZamanlayici = null;
+function tokenTazele() {
+  if (tokenZamanlayici) return;
+  tokenZamanlayici = setTimeout(() => {
+    tokenZamanlayici = null;
+    ustGuncelle();
+    panelTokenYenile();
+    AJANLAR.forEach(a => { if (a.durum === 'uyku') ekranYenile(a); });
+  }, 400);
+}
+async function tokenYukle() {
+  if (DEMO) return;
+  try {
+    const v = await getJSON('/api/token');
+    TOKEN.clear();
+    Object.entries(v.ajanlar || {}).forEach(([id, d]) => TOKEN.set(id, d));
+    tokenTazele();
+  } catch { /* sayaç yoksa etiketler eskisi gibi */ }
+}
+function uykuMetni(a) { const t = tokenAl(a.id).toplam; return t ? 'uyuyor · bugün ' + kisaSayi(t) : 'uyuyor · 0 token'; }
+const calisanlar = () => AJANLAR.filter(a => a.durum === 'calisiyor' || a.durum === 'bekliyor' || a.durum === 'dusunuyor');
+function ustGuncelle() {
+  const n = calisanlar().length;
+  $('aktif').textContent = n;
+  $('aktifNokta').classList.toggle('canli', n > 0);
+  const toplam = AJANLAR.length;
+  const uyuyan = toplam - n;
+  const kosu = sayac.bugun_kosu ?? 0;
+  const bekleyen = kartlar.filter(k => !k.onay).length;
+  const p = $('selamMetin'); p.replaceChildren();
+  const b = t => el('b', null, String(t));
+  const nTerm = calisanlar().filter(a => a.terminal).length;
+  const nOfis = n - nTerm;
+  const acikTerminal = terminaller.size;
+  p.append('Bugün ajanlar ', b(kosu + ' iş'), ' yaptı. ');
+  if (nOfis) p.append('Ofiste ', b(nOfis + ' ajan'), ' koşuyor, ', b(uyuyan + ' ajan'), ' uyuyor; ofisin boşta harcaması ', b('0 token'), '.');
+  else if (uyuyan === toplam) p.append(b(uyuyan + ' ajanın hepsi'), ' uyuyor; boşta harcama ', b('0 token'), '.');
+  else p.append('Ofisin kendi koşusu yok, ', b(uyuyan + ' ajan'), ' uyuyor; ofisin boşta harcaması ', b('0 token'), '.');
+  if (acikTerminal) p.append(' Ayrıca ', b(acikTerminal + ' terminal oturumu'), ' açık' + (nTerm ? ' (' + nTerm + ' ajan şu an terminalde çalışıyor)' : '') + '; onlar senin oturumların, bu sayaca girmez.');
+  if (tokenGenel()) p.append(' Token sayacı (ofis + terminal): bugün toplam ', b(kisaSayi(tokenGenel()) + ' token'), '.');
+  if (bekleyen) p.append(' CEO’nun ', b(bekleyen + ' sorusu'), ' var.');
+  Object.assign(panoVeri, { kosu, calisan:n, uyuyan });
+  panoCiz();
+  ODALAR.forEach(zeminCiz);
+}
+function selamla() {
+  const s = new Date().getHours();
+  const metin = s < 5 ? 'İyi geceler' : s < 12 ? 'Günaydın' : s < 18 ? 'İyi günler' : s < 22 ? 'İyi akşamlar' : 'İyi geceler';
+  $('selamBaslik').textContent = metin + (KULLANICI ? ' ' + KULLANICI : '') + '.';
+  $('tarih').textContent = new Date().toLocaleDateString('tr-TR', { weekday:'long', day:'numeric', month:'long' });
+  $('saat').textContent = saatYazi();
+}
+selamla(); setInterval(selamla, 30000);
+
+/* akış */
+function avatar(ajanId, sinif = '') {
+  const a = ajanBul(ajanId), foto = PORTRE.get(ajanId);
+  const d = el('span', 'avatar' + (foto ? ' foto' : '') + (sinif ? ' ' + sinif : ''), foto ? null : (a?.ad || ajanId || '?').slice(0, 1).toLocaleUpperCase('tr-TR'));
+  if (foto) d.style.backgroundImage = 'url(' + foto + ')'; else d.style.background = ajanRenk(ajanId);
+  return d;
+}
+function akistanAjanAc(id) {   // sahnede karaktere tıklamanın aynısı, selam animasyonu olmadan
+  const a = ajanBul(id); if (!a) return;
+  if (ozelPoz.aktif()) ozelPoz.kapat();
+  const oda = odaBul(a.oda); SES.tik(); odaVurgu(oda.id); odayaGit(oda); ajanPaneli(a);
+}
+function akisEkle(ajanId, metin, alt = '', tip = '', zaman = new Date(), bag = null) {   // bag: { yazi, tikla } — satırın altında küçük bağlantı
+  const li = el('li', tip);
+  const ajan = ajanBul(ajanId);
+  const kalan = [saatYazi(zaman), alt].filter(Boolean).join(' · ');
+  const kucuk = el('small', null, ajan ? '' : [saatYazi(zaman), alt].filter(Boolean).join(' · '));
+  if (ajan) {
+    const ad = el('button', 'akis-ad', ajan.ad); ad.type = 'button'; ad.setAttribute('aria-label', ajan.ad + ' panelini aç'); ad.onclick = () => akistanAjanAc(ajanId);
+    kucuk.append(ad, kalan ? ' · ' + kalan : '');
+  }
+  const d = el('div'); d.append(el('p', null, metin), kucuk);
+  if (bag) { const b = el('button', 'baglanti akis-bag', bag.yazi); b.type = 'button'; b.onclick = bag.tikla; d.append(b); }
+  if (ajan) {
+    const dugme = el('button', 'akis-ajan'); dugme.type = 'button'; dugme.setAttribute('aria-label', ajan.ad + ' panelini aç'); dugme.onclick = () => akistanAjanAc(ajanId);
+    dugme.append(avatar(ajanId)); li.append(dugme, d);
+  } else li.append(avatar(ajanId), d);
+  const ul = $('akis'); ul.prepend(li);
+  while (ul.children.length > 14) ul.lastChild.remove();
+}
+
+/* CEO soruyor kartları (yerel durum) */
+const ONAY_ANAHTAR = 'ajan-ofisi-onaylar';
+const onaylar = (() => { try { return new Set(JSON.parse(localStorage.getItem(ONAY_ANAHTAR) || '[]')); } catch { return new Set(); } })();
+const onayKaydet = () => { try { localStorage.setItem(ONAY_ANAHTAR, JSON.stringify([...onaylar].slice(-200))); } catch { /* tarayıcı depolaması yoksa yalnız bu oturumda */ } };
+let kartlar = [];
+const terminaller = new Map();               // canlı terminal köprüsü: oturum_adi -> {ajan, durum, son_arac, son_hedef, pencere_adi}
+function kartEkle(o) {
+  if (!o.kosu_id || kartlar.some(k => k.kosu_id === o.kosu_id)) return;
+  const onay = onaylar.has(o.kosu_id);
+  kartlar = [{ kosu_id:o.kosu_id, ajan:o.ajan, ozet:temizMetin(o.ozet), sure:o.sure_sn, onay, sonra:false, zaman:o.zaman, retAcik:false, neden:'', gonderiliyor:false }, ...kartlar].slice(0, 12);
+  kartlariCiz();
+}
+const NEDEN_EN_AZ = 3, NEDEN_EN_COK = 500;   // sunucudaki ret nedeni sınırıyla aynı
+function kartlariCiz() {
+  const kok = $('kartlar');
+  const sirali = [...kartlar.filter(k => !k.onay && !k.sonra), ...kartlar.filter(k => !k.onay && k.sonra)];
+  const bekleyen = sirali.length;
+  const odakKart = document.activeElement?.dataset?.kartId;   // yazarken yeni kart gelirse yazılan kutu odağını korur
+  $('ceoAlt').textContent = bekleyen ? bekleyen + ' çıktı gözden geçirmeni bekliyor' : 'gözden geçirmeni bekleyen yok';
+  $('hepsiniOnayla').style.display = bekleyen > 1 ? '' : 'none';
+  if (!bekleyen) { kok.replaceChildren(el('div', 'bos', 'Bitmiş bir koşu olunca çıktısı burada “Gözden geçir” kartı olarak belirir.')); ustGuncelle(); return; }
+  kok.replaceChildren(...sirali.slice(0, 5).map(k => {
+    const a = ajanBul(k.ajan);
+    const kart = el('div', 'kart' + (k.sonra ? ' sonra-k' : ''));
+    const ust = el('div', 'ust'); ust.append(avatar(k.ajan), document.createTextNode((a?.ad || k.ajan) + ' · ' + (k.zaman ? saatYazi(new Date(k.zaman)) : '') + (k.sure ? ' · ' + Math.round(k.sure) + ' sn' : '')));
+    const dug = el('div', 'dugmeler');
+    const onayB = el('button', 'onay', 'Onayla'); const retB = el('button', 'ret', 'Reddet'); const sonraB = el('button', 'sonra', 'Sonra');
+    onayB.disabled = retB.disabled = k.gonderiliyor;
+    onayB.onclick = () => { SES.tik(); geriBildirimGonder(k, 'onay'); };
+    retB.onclick = () => { SES.tik(); k.retAcik = true; k.odakIste = true; kartlariCiz(); };
+    sonraB.onclick = () => { SES.tik(); k.sonra = true; kartlariCiz(); };
+    dug.append(onayB, retB, sonraB);
+    kart.append(ust, el('h4', null, 'Gözden geçir: ' + (a?.ad || k.ajan) + ' çıktısı'), el('p', null, k.ozet || '(özet yok)'));
+    kart.append(k.retAcik ? retKutusu(k) : dug);
+    return kart;
+  }));
+  const hedef = kok.querySelector('textarea[data-kart-id="' + CSS.escape(odakKart || '') + '"]') || kok.querySelector('textarea[data-odak="1"]');
+  if (hedef) { hedef.focus({ preventScroll:true }); hedef.setSelectionRange(hedef.value.length, hedef.value.length); hedef.closest('.ret-kutu').scrollIntoView({ block:'nearest' }); }
+  sirali.forEach(k => { k.odakIste = false; });
+  ustGuncelle();
+}
+// "Reddet" tıklanınca açılan neden kutusu: 3–500 karakter zorunlu; metin yalnız textContent / value ile yazılır
+function retKutusu(k) {
+  const kutu = el('div', 'ret-kutu');
+  const alan = el('textarea'); alan.rows = 2; alan.maxLength = NEDEN_EN_COK; alan.value = k.neden; alan.disabled = k.gonderiliyor;
+  alan.placeholder = 'Neden reddediyorsun? Ajan bunu defterine yazar (en az ' + NEDEN_EN_AZ + ' karakter)';
+  alan.setAttribute('aria-label', 'Ret nedeni'); alan.dataset.kartId = k.kosu_id; if (k.odakIste) alan.dataset.odak = '1';
+  const say = el('small', 'ret-say', k.neden.trim().length + ' / ' + NEDEN_EN_COK);
+  const dug = el('div', 'dugmeler');
+  const gonderB = el('button', 'onay', 'Gönder'); const vazgecB = el('button', 'sonra', 'Vazgeç');
+  gonderB.disabled = vazgecB.disabled = k.gonderiliyor;
+  alan.oninput = () => { k.neden = alan.value; say.textContent = alan.value.trim().length + ' / ' + NEDEN_EN_COK; };
+  gonderB.onclick = () => {
+    const temiz = alan.value.trim();
+    if (temiz.length < NEDEN_EN_AZ) { tost('Reddetmek için nedeni yaz (en az ' + NEDEN_EN_AZ + ' karakter).'); alan.focus(); return; }
+    SES.tik(); geriBildirimGonder(k, 'ret', temiz);
+  };
+  vazgecB.onclick = () => { SES.tik(); k.retAcik = false; k.neden = ''; kartlariCiz(); };
+  dug.append(gonderB, vazgecB);
+  kutu.append(alan, say, dug);
+  return kutu;
+}
+// Kartı yerelde kapatır (bugünkü işaret davranışı: onaylar kümesi + localStorage + akış satırı)
+function kartKapat(k, karar, sessiz = false) {
+  k.onay = true; k.retAcik = false; k.gonderiliyor = false; onaylar.add(k.kosu_id); onayKaydet();
+  if (!sessiz) akisEkle(k.ajan, (karar === 'ret' ? 'Reddedildi: ' : 'Onaylandı: ') + (ajanBul(k.ajan)?.ad || k.ajan) + ' çıktısı', '', karar === 'ret' ? '' : 'ok');
+  kartlariCiz();
+}
+// Onay/ret sunucuya yazılır (POST /api/geri-bildirim); 200'de kart kapanır. Demo modunda istek atılmaz, yalnız yerel kapanır.
+// 409 = bu koşuya zaten geri bildirim verilmiş: kart yine kapanır. Dönen değer: kart kapandı mı.
+async function geriBildirimGonder(k, karar, neden = '', sessiz = false) {
+  if (k.gonderiliyor) return false;
+  if (DEMO) { kartKapat(k, karar); return true; }
+  k.gonderiliyor = true; kartlariCiz();
+  try {
+    const { durum, veri } = await postJSON('/api/geri-bildirim', { kosu_id:k.kosu_id, karar, ...(neden ? { neden } : {}) });
+    if (durum === 200) { kartKapat(k, karar); return true; }
+    if (durum === 409) { if (!sessiz) tost('Bu çıktıya zaten geri bildirim verilmiş.'); kartKapat(k, karar, true); return true; }
+    if (!sessiz) tost('Geri bildirim gönderilemedi: ' + (veri.hata || durum));
+  } catch { if (!sessiz) tost('Sunucuya ulaşılamadı; geri bildirim gönderilemedi.'); }
+  k.gonderiliyor = false; kartlariCiz();
+  return false;
+}
+$('hepsiniOnayla').onclick = async () => {
+  SES.tik();
+  const bekleyenler = kartlar.filter(k => !k.onay && !k.retAcik);   // neden yazmakta olduğun kart atlanır
+  const sonuc = await Promise.all(bekleyenler.map(k => geriBildirimGonder(k, 'onay', '', true)));
+  const basarisiz = sonuc.filter(x => !x).length;
+  if (basarisiz) tost(basarisiz + ' kartın onayı sunucuya yazılamadı; tekrar dene.');
+};
+
+/* ---------- iş zarfı ---------- */
+const zarflar = [];
+const zarfGeo = yuvarlak(.5, .1, .34, .03);
+function zarfGonder(hedef, bitince = () => {}) {
+  const ceo = ajanBul('ceo');
+  if (!ceo || hedef.id === 'ceo') { bitince(); return; }
+  const bas = new THREE.Vector3(ceo.grup.position.x, 2.4, ceo.grup.position.z + .4);
+  const son = new THREE.Vector3(hedef.grup.position.x, 2.3, hedef.grup.position.z + .2);
+  const orta = bas.clone().lerp(son, .5); orta.y = 7 + bas.distanceTo(son) * .12;
+  const egri = new THREE.QuadraticBezierCurve3(bas, orta, son);
+  const iz = new THREE.Line(new THREE.BufferGeometry().setFromPoints(egri.getPoints(80)), new THREE.LineBasicMaterial({ color:'#ff8a3d', transparent:true, opacity:.85 }));
+  iz.geometry.setDrawRange(0, 0); scene.add(iz);
+  const z = new THREE.Mesh(zarfGeo, new THREE.MeshStandardMaterial({ color:'#f4f7fb', emissive:'#ff8a3d', emissiveIntensity:.55 }));
+  z.castShadow = true; scene.add(z);
+  zarflar.push({ egri, iz, z, t:0, sure:1.5, bitince, son:false, solma:0 });
+}
+function zarfGuncelle(dt) {
+  for (let i = zarflar.length - 1; i >= 0; i--) {
+    const e = zarflar[i];
+    if (!e.son) {
+      e.t = Math.min(1, e.t + dt / e.sure);
+      const k = e.t < .5 ? 2 * e.t * e.t : 1 - Math.pow(-2 * e.t + 2, 2) / 2;
+      e.z.position.copy(e.egri.getPoint(k)); e.z.rotation.y += dt * 3;
+      e.iz.geometry.setDrawRange(0, Math.floor(k * 81));
+      if (e.t >= 1) { e.son = true; e.bitince(); scene.remove(e.z); }
+    } else {
+      e.solma += dt;
+      e.iz.material.opacity = Math.max(0, .85 - e.solma * 1.4);
+      if (e.solma > .7) { scene.remove(e.iz); e.iz.geometry.dispose(); e.iz.material.dispose(); e.z.material.dispose(); zarflar.splice(i, 1); }
+    }
+  }
+}
+
+/* ---------- ajan durum geçişleri ---------- */
+function ekranYenile(a) { ekranCiz(a); a.ekran.t.needsUpdate = true; }
+function ajanUyandir(a, is, kosuId, zaman) {
+  clearTimeout(a.uykuZamanlayici);
+  const yeni = a.durum !== 'calisiyor';
+  Object.assign(a, { durum:'calisiyor', is:is || a.is || 'iş', kosuId, t0:zaman || Date.now(), eylem:'başlıyor…', adimlar:[], terminal:false });
+  if (yeni) SES.uyan();
+  ekranYenile(a); ustGuncelle(); panelYenile();
+}
+function ajanUyut(a) {
+  Object.assign(a, { durum:'uyku', is:'', eylem:'', kosuId:null, terminal:false }); ekranYenile(a); ustGuncelle(); panelYenile();
+}
+function ajanBitir(a, o) {
+  Object.assign(a, { durum:'bitti', sonSure:Math.round(o.sure_sn ?? gecenSn(a)), sonOzet:temizMetin(o.ozet).slice(0, 120) });
+  ekranYenile(a); ustGuncelle(); panelYenile();
+  clearTimeout(a.uykuZamanlayici);
+  a.uykuZamanlayici = setTimeout(() => ajanUyut(a), 6000);
+}
+
+/* ---------- olay işleyici (SSE ve demo aynı yoldan) ---------- */
+const gorulen = new Set();
+const kosuEtiket = new Map();
+let sayacZamanlayici = null;
+function sayacTazele() { clearTimeout(sayacZamanlayici); sayacZamanlayici = setTimeout(sayacYukle, 600); }
+function olayIsle(o) {
+  if (o.tur === 'token') { if (o.ajan && o.ajan_gun) { TOKEN.set(o.ajan, tokenDisari(o.ajan_gun)); tokenTazele(); } return; }
+  const anahtar = [o.zaman, o.tur, o.kosu_id, o.oturum_adi, o.durum, o.arac, o.detay].join('|');
+  if (gorulen.has(anahtar)) return;
+  gorulen.add(anahtar);
+  const zaman = o.zaman ? new Date(o.zaman) : new Date();
+  const tekrar = zaman.getTime() < SAYFA_ACILIS - 3000;
+  const a = ajanBul(o.ajan);
+  const ad = a?.ad || o.ajan || 'Ajan';
+  const isler = {
+    kosu_basladi() {
+      kosuEtiket.set(o.kosu_id, o.etiket || '');
+      const siteAdi = o.site ? kisa(String(o.site), 40) : '';
+      const motorEki = o.motor === 'codex' ? ' (Codex' + (siteAdi ? ' · ' + siteAdi : '') + ')' : siteAdi ? ' (' + siteAdi + ')' : '';
+      const rehber = o.skills?.length ? ' · ' + o.skills.join(', ') : '';
+      if (!tekrar) akisEkle(o.ajan, ad + ' işe başladı' + motorEki + (o.etiket ? ': ' + o.etiket : '') + rehber, '', '', zaman);
+      if (tekrar || !a) return;
+      ajanUyandir(a, o.etiket || 'senin görevin', o.kosu_id, zaman.getTime());
+      isikAkit(a.oda);
+    },
+    ilerledi() {
+      const e = eylemYaz(o.arac, o.detay);
+      if (a && a.durum === 'calisiyor' && (!a.kosuId || a.kosuId === o.kosu_id)) {
+        a.eylem = e.simdi; a.adimlar = [...(a.adimlar || []), saatYazi(zaman) + ' ' + e.simdi].slice(-8);
+        if ((o.arac === 'Task' || o.arac === 'Agent') && !tekrar) altAjanEkle(a, o.detay);
+        ekranYenile(a); panelYenile();
+      }
+      if (!tekrar) akisEkle(o.ajan, ad + ', ' + e.gecmis, '', '', zaman);
+    },
+    kosu_bitti() {
+      const etiket = kosuEtiket.get(o.kosu_id);
+      const sure = o.sure_sn != null ? Math.round(o.sure_sn) + ' sn' : '';
+      const yarim = o.durum === 'hata' && o.yarim === true;   // yarım iş: hata değil, kaldığı yerden sürdürülebilir
+      const bitisMetni = yarim ? ad + ' işi yarım kaldı: ' + yarimNedenMetni(o.yarim_neden) : o.durum === 'hata' ? ad + ' işi bitiremedi' : ad + ' işi bitirdi' + (etiket ? ': ' + etiket : '');
+      const rehber = o.skills?.length ? ' · ' + o.skills.join(', ') : '';
+      akisEkle(o.ajan, bitisMetni + rehber, sure, yarim ? 'yarim' : o.durum === 'hata' ? '' : 'ok', zaman);
+      const ihlalDosyalari = Array.isArray(o.kural_ihlali) ? o.kural_ihlali.map(String) : [];
+      const ihlalMetni = String(o.hata || '').replace(/^kural ihlali:\s*/i, '');
+      if (ihlalDosyalari.length || /^kural ihlali/i.test(String(o.hata || ''))) {
+        akisEkle(o.ajan, 'KURAL İHLALİ: ' + kisa(ihlalMetni || 'korunan dosya değişti (' + ihlalDosyalari.join(', ') + ')', 140), '', 'ihlal', zaman);
+      }
+      const hafiza = Array.isArray(o.hafiza_eklendi) ? o.hafiza_eklendi : [];
+      hafiza.forEach(m => akisEkle(o.ajan, 'Hafızaya eklendi: ' + kisa(m, 90), '', 'hafiza', zaman));
+      if (o.durum !== 'hata') kartEkle(o);
+      if (a) altAjanTemizle(a.id);
+      if (a && !tekrar) {
+        ajanBitir(a, o); SES.bitti(); isikAkit(a.oda, true, hafiza.length ? '#f1c66b' : '#ff8a3d');
+        if (hafiza.length) setTimeout(() => { cekirdekParla(1.4); SES.hafiza(); }, 1300);
+      } else if (a && o.ozet) a.sonOzet = temizMetin(o.ozet).slice(0, 120);
+      sayacTazele();
+      kullanimTazele();
+      if (yarim) yarimTazele();
+    },
+    kullanim() { if (!tekrar) kullanimTazele(); },
+    sohbet_temizlendi() { if (!tekrar) sohbetTazele(); },   // başka sekmeden ya da bu sekmeden "Yeni konuşma"
+    sinir() {
+      if (tekrar) return;
+      const neden = o.engel === 'ofis_payi' ? 'ofis payı doldu' : o.engel === 'emniyet' ? 'Claude kotası emniyet sınırında' : kisa(o.mesaj || 'sınıra ulaşıldı', 60);
+      akisEkle('ceo', 'Yeni iş başlatılmadı: ' + neden, '', '', zaman);
+      kullanimTazele();
+    },
+    yarim_surduruldu() { yarimTazele(); },
+    // Aşama 5: sıralı işler ("önce yazdır, bitince incele")
+    sira_bekliyor() { akisEkle(o.ajan, ad + ' sırada: ' + (ajanBul(o.onceki_ajan)?.ad || o.onceki_ajan) + ' bitince başlayacak', '', '', zaman); },
+    sira_basladi() { akisEkle(o.ajan, ad + ' sırası geldi, başladı', '', 'ok', zaman); },
+    sira_iptal() { akisEkle(o.ajan, ad + ' sıradaki işi başlamadı: ' + kisa(o.neden || 'iptal', 70), '', '', zaman); },
+    geri_bildirim() {   // başka sekmeden ya da yeniden oynatılan geri bildirim: ilgili kart kapanır (akış satırı eklenmez)
+      const k = kartlar.find(x => x.kosu_id === o.kosu_id);
+      if (k && !k.onay) kartKapat(k, o.karar, true);
+    },
+    devam_verildi() {
+      if (!tekrar) akisEkle('ceo', o.devam_turu === 'yine_de' ? 'Emniyet sınırına rağmen devam onayı verildi (bu 5 saatlik pencere)' : 'Devam onayı verildi (bu 5 saatlik pencere)', '', '', zaman);
+      if (!tekrar) kullanimTazele();
+    },
+    ceo_basladi() {
+      if (tekrar || !a) return;
+      Object.assign(a, { durum:'dusunuyor', is:'seni dinliyor', eylem:'düşünüyor…', t0:zaman.getTime() }); cekirdek.dusun = true; ekranYenile(a); ustGuncelle();
+    },
+    ceo_bitti() {
+      if (o.durum === 'hata') { if (!tekrar) akisEkle('ceo', 'CEO geçerli bir plan çıkaramadı, koşu başlatılmadı', '', '', zaman); }
+      else {
+        // sohbet cevabı akışta kısaltılmaz (görünümü CSS iki-üç satırla sınırlar); tam cevap Sohbet bölümünde. İş cevabı eskisi gibi 140 karakter.
+        if (o.cevap_turu === 'sohbet') akisEkle('ceo', 'CEO: ' + String(o.cevap || ''), '', 'sohbet', zaman, { yazi:'Sohbet bölümünde tam cevap', tikla:sohbetiAc });
+        else akisEkle('ceo', 'CEO: ' + kisa(o.cevap || '', 140), '', '', zaman);
+        (o.reddedilen || []).forEach(r => akisEkle(r.ajan, 'CEO atamadı: ' + (ajanBul(r.ajan)?.ad || r.ajan) + ' · ' + (r.neden || ''), '', '', zaman));
+      }
+      if (!tekrar) { sohbetTazele(true); if (DEMO && o.durum !== 'hata') sohbetDemoCevap(o.cevap, o.cevap_turu || 'is'); }   // Sohbet bölümü (demoda yerel)
+      if (tekrar || !a) return;
+      cekirdek.dusun = false; cekirdekParla(.8);
+      a.balon = o.durum === 'hata' ? 'Plan çıkaramadım; hiçbir koşu başlatmadım.' : o.cevap_turu === 'sohbet' ? kisa(o.cevap || '', 220) : (o.cevap || '');   // uzun sohbet cevabı sahnedeki balonda kısalır
+      a.balonBitis = Date.now() + 16000;
+      ajanBitir(a, { sure_sn:o.sure_sn, ozet:o.cevap, durum:o.durum });
+      (o.baslatilan || []).forEach((b, i) => {
+        const h = ajanBul(b.ajan); if (!h) return;
+        setTimeout(() => { SES.gonder(); zarfGonder(h); if (h.durum === 'uyku') { h.durum = 'bekliyor'; h.eylem = 'iş yolda…'; ustGuncelle(); } }, 300 + i * 450);
+      });
+      sayacTazele();
+    },
+    // Aşama 6: Patron'un fikir kutusu
+    fikir_basladi() {
+      if (tekrar) return;
+      akisEkle('ceo', 'Patron fikir düşünüyor' + (o.konu ? ': ' + kisa(String(o.konu), 80) : ''), '', '', zaman);
+      fikirTazele();
+    },
+    fikir_bitti() {
+      if (tekrar) return;
+      if (o.durum === 'hata') akisEkle('ceo', 'Patron fikir üretemedi: ' + kisa(String(o.hata || 'bilinmeyen hata'), 100), '', '', zaman);
+      else akisEkle('ceo', 'Patron’un yeni fikri: ' + kisa(String(o.baslik || ''), 90) + (o.risk === 'yuksek' ? ' (yüksek risk)' : ''), '', 'ok', zaman);
+      fikirTazele();
+    },
+    fikir_durum() {
+      if (tekrar) return;
+      akisEkle('ceo', 'Fikir “' + kisa(String(o.baslik || ''), 60) + '”: ' + fikirDurumAdi(o.durum), '', '', zaman);
+      if (o.son_hata) akisEkle('ceo', 'Fikir hatası: ' + kisa(String(o.son_hata), 120), '', '', zaman);
+      fikirTazele();
+    },
+    hata() { akisEkle(o.ajan, ad + ': hata · ' + kisa(o.detay || '', 80), '', '', zaman); },
+    terminal_durum() {
+      if (tekrar || !o.oturum_adi) return;
+      if (o.durum === 'kapandi') terminaller.delete(o.oturum_adi);
+      else terminaller.set(o.oturum_adi, { ...(terminaller.get(o.oturum_adi) || {}), ...o });
+      terminalSenkron();
+    },
+    terminal_arac() {
+      if (tekrar || !o.oturum_adi) return;
+      const e = eylemYaz(o.arac, o.detay);
+      const onceki = terminaller.get(o.oturum_adi) || { ajan:o.ajan, oda:o.oda, oturum_adi:o.oturum_adi };
+      const yeniGorev = o.arac === 'YeniGorev';
+      terminaller.set(o.oturum_adi, { ...onceki, durum:'calisiyor', ...(yeniGorev ? {} : { son_arac:o.arac, son_hedef:o.detay }) });
+      terminalSenkron();
+      if (a && a.terminal) {
+        a.adimlar = [...(a.adimlar || []), saatYazi(zaman) + ' ' + e.simdi].slice(-8);
+        ekranYenile(a); panelYenile();
+      }
+      // akış: ajan başına en fazla 1 satır / 5 sn
+      const simdi = Date.now();
+      if (simdi - (terminalAkisZaman.get(o.ajan) || 0) < TERMINAL_AKIS_SN * 1000) return;
+      terminalAkisZaman.set(o.ajan, simdi);
+      akisEkle(o.ajan, ad + ' (terminal) ' + e.gecmis, 'terminal', '', zaman);
+    },
+  };
+  (isler[o.tur] || (() => {}))();
+}
+/* alt-ajan doğuşu: Task/Agent aracında masanın önünde yarı saydam kopya */
+const altAjanlar = [];
+const ALT_OLCEK = .6;
+function altAjanEkle(a, detay) {
+  const kendi = altAjanlar.filter(x => x.ana === a.id);
+  if (kendi.length >= 4) return;
+  const g = new THREE.Group();
+  const i = kendi.length;
+  g.position.copy(a.grup.position).add(new THREE.Vector3(-1.1 + i * 1.1, 0, 2.05));
+  g.scale.setScalar(ALT_OLCEK);
+  // alt ajan: ana karakterin küçük varyantı
+  const karakter = karakterOlustur({ tur:a.karakter.tur, kucuk:true });
+  karakter.setDurum('calisiyor'); g.add(karakter.group);
+  // alt ajana basınca ana ajanın paneli açılır (alt-ajanlar orada listelenir)
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.4, 2.4), new THREE.MeshBasicMaterial());
+  hit.visible = false; hit.position.set(0, 1.2, .4); hit.userData.ajan = a.id; g.add(hit); secilebilir.push(hit);
+  scene.add(g);
+  const { deger } = detayAyir(detay);
+  const alt = { id:'alt-' + a.id + '-' + Date.now() + '-' + i, ana:a.id, alt:true, ad:'alt-ajan', grup:g, hit, durum:'calisiyor', eylem:kisa(deger || 'görev', 30), faz:Math.random() * 6, dogus:performance.now(), karakter };
+  altAjanlar.push(alt);
+  return alt;
+}
+function altAjanTemizle(anaId, yalnizTerminal = false) {
+  for (let i = altAjanlar.length - 1; i >= 0; i--) {
+    const x = altAjanlar[i]; if (x.ana !== anaId || (yalnizTerminal && !x.terminal)) continue;
+    scene.remove(x.grup); x.karakter?.dispose?.(); x.hit.geometry.dispose(); x.hit.material.dispose(); altAjanlar.splice(i, 1);
+    const h = secilebilir.indexOf(x.hit); if (h >= 0) secilebilir.splice(h, 1);
+    const e = etiketler.get(x.id); if (e) { e.d.remove(); etiketler.delete(x.id); }
+  }
+}
+function altAjanAnimasyon(t, dt) {
+  altAjanlar.forEach(x => {
+    const k = Math.min(1, (performance.now() - x.dogus) / 500);
+    x.grup.scale.setScalar(ALT_OLCEK * k);
+    x.grup.position.y = .1 + Math.abs(Math.sin(t * 3 + x.faz)) * .03 * HAREKET;
+    x.karakter?.update(dt);
+    if (x.karakter) x.hit.position.set(x.karakter.kayma.x, 1.2 + x.karakter.kayma.y, .4 + x.karakter.kayma.z);
+  });
+}
+/* ---------- canlı terminal köprüsü: kendi elle açtığın Claude Code oturumları ---------- */
+const terminalAkisZaman = new Map();
+const TERMINAL_AKIS_SN = 5;
+function terminalSenkron() {
+  AJANLAR.forEach(a => {
+    if (a.id === 'ceo') return;
+    const hepsi = [...terminaller.values()].filter(t => t.ajan === a.id);
+    const calisan = hepsi.filter(t => t.durum === 'calisiyor');
+    a.terminalSay = hepsi.length;
+    const ofisKosusu = a.durum !== 'uyku' && !a.terminal;   // ofisin kendi koşusu her zaman önce gelir
+    if (calisan.length && !ofisKosusu) {
+      if (!a.terminal) { ajanUyandir(a, 'terminal oturumu', null, Date.now()); a.terminal = true; }
+      a.eylem = 'terminal · ' + terminalEylem(calisan[0]);
+      a.is = 'terminal · ' + (calisan[0].pencere_adi && calisan[0].pencere_adi !== 'claude.exe' ? calisan[0].pencere_adi : calisan[0].oturum_adi);
+    } else if (a.terminal && !calisan.length) {
+      ajanUyut(a);
+    }
+    // ana figür ilk oturum; diğer çalışan oturumlar yarı saydam alt figür (en fazla 4)
+    const istenen = a.terminal ? calisan.slice(1, 5) : [];
+    const mevcut = altAjanlar.filter(x => x.ana === a.id && x.terminal);
+    if (mevcut.length !== istenen.length) {
+      altAjanTemizle(a.id, true);
+      istenen.forEach(t => { const x = altAjanEkle(a, ''); if (x) { x.terminal = true; x.oturum = t.oturum_adi; } });
+    }
+    altAjanlar.filter(x => x.ana === a.id && x.terminal).forEach((x, i) => { if (istenen[i]) x.eylem = kisa(terminalEylem(istenen[i]), 30); });
+    if (a.terminal) ekranYenile(a);
+  });
+  ustGuncelle(); panelYenile();
+}
+async function terminalleriYukle() {
+  if (DEMO) return;
+  try {
+    const { terminaller:liste } = await getJSON('/api/terminaller');
+    terminaller.clear();
+    (liste || []).forEach(t => terminaller.set(t.oturum_adi, t));
+    terminalSenkron();
+  } catch { /* köprü yoksa ofis eskisi gibi çalışır */ }
+}
+
+/* ---------- gerçek bağlantı ---------- */
+const TURLER = ['kosu_basladi', 'ilerledi', 'kosu_bitti', 'ceo_basladi', 'ceo_bitti', 'hata', 'terminal_durum', 'terminal_arac', 'token',
+  'kullanim', 'sinir', 'yarim_surduruldu', 'devam_verildi', 'geri_bildirim', 'sohbet_temizlendi',
+  'sira_bekliyor', 'sira_basladi', 'sira_iptal', 'fikir_basladi', 'fikir_bitti', 'fikir_durum'];
+function modGoster(tip, yazi) { const m = $('mod'); m.className = 'mod ' + tip; $('modYazi').textContent = yazi; }
+async function sayacYukle() {
+  if (DEMO) { ustGuncelle(); return; }
+  try { sayac = await getJSON('/api/sayac'); ustGuncelle(); panelYenile(); sekmeYenile('maliyet'); }
+  catch { modGoster('kopuk', 'Canlı · sayaç alınamadı'); }
+}
+function canliBaglan() {
+  modGoster('canli', 'Canlı');
+  const kaynak = new EventSource('/api/olaylar?son=30');
+  TURLER.forEach(t => kaynak.addEventListener(t, e => { try { olayIsle(JSON.parse(e.data)); } catch { /* bozuk satır atlanır */ } }));
+  kaynak.onopen = () => modGoster('canli', 'Canlı');
+  kaynak.onerror = () => modGoster('kopuk', 'Canlı · yeniden bağlanıyor');
+}
+function ilkDurum() {
+  apiAjanlar.forEach(x => {
+    const a = ajanBul(x.id); if (!a) return;
+    if (x.son_kosu?.ozet) a.sonOzet = temizMetin(x.son_kosu.ozet).slice(0, 120);
+    if (x.durum === 'calisiyor') { ajanUyandir(a, 'çalışıyor', x.son_kosu?.kosu_id || null, Date.now()); a.kosuId = null; a.eylem = 'çalışıyor'; }
+    ekranYenile(a);
+  });
+}
+// iş sunucuya verildi: akışa yaz, ajan "iş yolda", zarf uçar (görev düğmesi ve "Devam et" aynı yolu kullanır)
+function isYolda(ajanId, metin) {
+  const a = ajanBul(ajanId); if (!a) return;
+  akisEkle(ajanId, SEN + ' → ' + a.ad + ': ' + kisa(metin, 80));
+  if (a.durum === 'uyku' || a.durum === 'bitti') { a.durum = 'bekliyor'; a.eylem = 'iş yolda…'; ustGuncelle(); }
+  zarfGonder(a);
+}
+async function gorevVer(ajanId, govde) {
+  const a = ajanBul(ajanId); if (!a) return;
+  SES.gonder();
+  if (DEMO) { demo.gorev(ajanId, govde); return; }
+  try {
+    // sınırda 429 gelirse sınır penceresi açılır; onaylanırsa istek bir kez yeniden denenir
+    const { durum, veri, vazgecildi } = await sinirliIstek(() => postJSON('/api/gorev', { ajan:ajanId, ...govde }));
+    if (vazgecildi) tost('Vazgeçtin; görev başlatılmadı.');
+    else if (durum === 202) isYolda(ajanId, govde.etiket || govde.prompt);
+    else if (durum === 409 && veri.hata && veri.hata !== 'ajan zaten çalışıyor') tost('Görev başlatılamadı: ' + veri.hata);   // sır dosyası, git kaydı, site kilidi
+    else if (durum === 409) tost(a.ad + ' zaten çalışıyor; bitince tekrar dene.');
+    else tost('Görev başlatılamadı: ' + (veri.hata || durum));
+  } catch { tost('Sunucuya ulaşılamadı.'); }
+}
+let ceoBekliyor = false;
+const ceoDusunsun = () => { const ceo = ajanBul('ceo'); if (ceo) { Object.assign(ceo, { durum:'dusunuyor', is:'seni dinliyor', eylem:'düşünüyor…', t0:Date.now(), balon:null }); cekirdek.dusun = true; ekranYenile(ceo); ustGuncelle(); } };
+const ceoSakin = () => { const ceo = ajanBul('ceo'); if (ceo) { cekirdek.dusun = false; ajanUyut(ceo); } };
+async function ceoyaSor(metin) {
+  const temiz = metin.trim().slice(0, CEO_MESAJ_SINIRI); if (!temiz || ceoBekliyor) return;   // sunucudaki mesaj sınırıyla aynı
+  SES.tik(); akisEkle('ceo', SEN + ' → CEO: ' + kisa(temiz, 120));
+  ceoBekliyor = true; $('komutGonder').disabled = true;
+  sohbetBekleyenKur(temiz);   // Sohbet bölümünde "CEO düşünüyor…" görünür
+  ceoDusunsun();
+  let cevapAlindi = false;
+  try {
+    if (DEMO) await demo.ceo(temiz);
+    else {
+      // sınır penceresi açıkken CEO düşünmez; onaydan sonra yeniden düşünmeye başlar
+      const { durum, veri, vazgecildi } = await sinirliIstek(() => postJSON('/api/ceo', { metin:temiz }), { sinirda:ceoSakin, yeniden:ceoDusunsun });
+      if (vazgecildi) tost('Vazgeçtin; CEO’ya istek gönderilmedi.');
+      else if (durum === 200) cevapAlindi = true;
+      else { tost('CEO: ' + (veri.hata || 'hata ' + durum)); ceoSakin(); }
+    }
+  } catch { tost('CEO’ya ulaşılamadı.'); ceoSakin(); }
+  ceoBekliyor = false; $('komutGonder').disabled = false;
+  // cevap geldiyse bekleyen balonlar geçmiş sunucudan gelince kalkar (boşluk görünmez); hata ya da vazgeçmede hemen kalkar
+  if (!cevapAlindi) sohbetBekleyenBirak();
+  sohbetTazele(cevapAlindi);
+}
+let tostZaman = null;
+function tost(metin) { const t = $('tost'); t.textContent = metin; t.classList.add('goster'); clearTimeout(tostZaman); tostZaman = setTimeout(() => t.classList.remove('goster'), 3600); }
+
+/* ---------- demo motoru (arka uca istek yok, maliyet sıfır): demo.js ---------- */
+const demo = demoKur({ olayIsle, ajanBul, AJANLAR, calisanlar, tost, akisEkle, ustGuncelle, zarfGonder, SEN, OTO,
+  sayacAl:() => sayac, sayacYaz:v => { sayac = v; } });
+
+/* ---------- ajan / oda paneli ve sekmeler: paneller.js ---------- */
+panellerBagla({ SES, ajanBul, odaBul, AJANLAR, ODALAR, avatar, tokenAl, uykuMetni, gecenSn, terminaller,
+  gorevVer, ceoyaSor, odaVurgu, odayaGit, DEMO, sayacAl:() => sayac, demoVeriAl:() => demoVeri, tost, isYolda });
+
+/* ---------- kamera ---------- */
+let gecis = null;
+function kameraGit(poz, hedef, sure = 1.15, aninda = false) {
+  if (ucus) ucusBitir();   // açık kamera geçişi giriş uçuşunu hemen bitirir, geçiş genel bakıştan başlar
+  if (aninda || HAREKET < .5) { camera.position.copy(poz); controls.target.copy(hedef); controls.update(); return; }
+  gecis = { p0:camera.position.clone(), h0:controls.target.clone(), p1:poz.clone(), h1:hedef.clone(), t:0, sure };
+}
+function odayaGit(oda, aninda = false) {
+  const hedef = new THREE.Vector3(oda.cx, .8, oda.cz + .3);
+  const k = Math.max(1, oda.w / 14.5, oda.d / 8.4);
+  kameraGit(hedef.clone().add(new THREE.Vector3(10 * k, 16 * k, 20 * k)), hedef, 1.15, aninda);
+}
+function gecisGuncelle(dt) {
+  if (!gecis) return;
+  gecis.t = Math.min(1, gecis.t + dt / gecis.sure);
+  const t = gecis.t, k = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  camera.position.lerpVectors(gecis.p0, gecis.p1, k);
+  controls.target.lerpVectors(gecis.h0, gecis.h1, k);
+  if (t >= 1) gecis = null;
+}
+
+/* ---------- giriş uçuşu: kamera derin uzaydan istasyona yay çizerek süzülür ----------
+   Sahne ilk kez çizilmeden kurulur, ilk kare uçuşun başından görünür. Uçuş boyunca body'de 'ucusta' sınıfı durur
+   (giris.js arayüzü bununla gizler). Başlarken 'ofis-ucus-basladi', kamera son yaklaşmaya girince 'ofis-ucus-iniyor'
+   (sınıf kalkar, arayüz inişin üstüne gelir), bitince 'ofis-ucus-bitti' olayı yayılır.
+   Tıklama ya da bir tuş uçuşu hızlandırır. Az hareket tercihinde ya da adreste oda/ajan/poz varsa uçuş kurulmaz. */
+const UCUS_SURE = 2.4;   // sn
+const UCUS_INIS = .82;   // uçuşun bu oranında arayüz dönmeye başlar
+let ucus = null;
+const ucusEgri = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+function ucusHizlandir() { if (ucus) ucus.hiz = 5; }
+function ucusBaslat() {
+  if (AZ_HAREKET) return;
+  const s1 = new THREE.Spherical().setFromVector3(GENEL.poz.clone().sub(GENEL.hedef));
+  // Başlangıç: 3,6 kat uzakta, daha tepeden ve istasyonun çevresinde yaklaşık 77° geride.
+  const s0 = new THREE.Spherical(s1.radius * 3.6, Math.max(.12, s1.phi - .42), s1.theta + 1.35);
+  ucus = { t:0, hiz:1, s0, s1, h0:istasyonMerkezi.clone(), h1:GENEL.hedef.clone(), fov0:44, fov1:camera.fov,
+    eski:[controls.minPolarAngle, controls.maxPolarAngle, controls.maxDistance, camera.far] };
+  // OrbitControls sınırları uçuşu kırpmasın; uçuş bitince eski değerler geri gelir.
+  controls.enabled = false;
+  controls.minPolarAngle = 0; controls.maxPolarAngle = Math.PI; controls.maxDistance = Infinity;
+  camera.far = Math.max(camera.far, s0.radius + 160);
+  document.body.classList.add('ucusta');
+  addEventListener('pointerdown', ucusHizlandir);
+  addEventListener('keydown', ucusHizlandir);
+  ucusGuncelle(0);
+  dispatchEvent(new Event('ofis-ucus-basladi'));
+}
+function ucusGuncelle(dt) {
+  const u = ucus;
+  if (!u) return;
+  u.t = Math.min(1, u.t + dt * u.hiz / UCUS_SURE);
+  // Uzaklık ve yay iç-dış eğriyle akar; hedef ve görüş açısı biraz önden oturur, böylece son anda kadraj sakinleşir.
+  const k = ucusEgri(u.t), y = 1 - (1 - u.t) ** 3;
+  const s = new THREE.Spherical(THREE.MathUtils.lerp(u.s0.radius, u.s1.radius, k),
+    THREE.MathUtils.lerp(u.s0.phi, u.s1.phi, k), THREE.MathUtils.lerp(u.s0.theta, u.s1.theta, k));
+  controls.target.lerpVectors(u.h0, u.h1, y);
+  camera.position.setFromSpherical(s).add(controls.target);
+  camera.fov = THREE.MathUtils.lerp(u.fov0, u.fov1, y);
+  camera.updateProjectionMatrix();
+  if (!u.indi && u.t >= UCUS_INIS) ucusInis(u);
+  if (u.t >= 1) ucusBitir();
+}
+function ucusInis(u) {
+  u.indi = true;
+  document.body.classList.remove('ucusta');
+  dispatchEvent(new Event('ofis-ucus-iniyor'));
+}
+function ucusBitir() {
+  const u = ucus;
+  if (!u) return;
+  ucus = null;
+  [controls.minPolarAngle, controls.maxPolarAngle, controls.maxDistance, camera.far] = u.eski;
+  camera.fov = u.fov1; camera.updateProjectionMatrix();
+  camera.position.copy(GENEL.poz); controls.target.copy(GENEL.hedef);
+  controls.enabled = true; controls.update();
+  removeEventListener('pointerdown', ucusHizlandir);
+  removeEventListener('keydown', ucusHizlandir);
+  if (!u.indi) ucusInis(u);   // uçuş erken bittiyse (kamera geçişi) arayüz yine döner
+  dispatchEvent(new Event('ofis-ucus-bitti'));
+}
+$('genel').onclick = () => { SES.tik(); panelKapat(); sekmeAc('ofis'); kameraGit(GENEL.poz, GENEL.hedef); };
+$('genel').onmouseenter = () => SES.uzerinde();
+
+/* ---------- karakter pozları (tıklanınca) ---------- */
+const ozelPoz = pozKur({ kameraGit, controls, iptal:a => odayaGit(odaBul(a.oda)) });
+
+/* ---------- seçim / hover ---------- */
+const ray = new THREE.Raycaster(), fare = new THREE.Vector2();
+let ustteki = null, secOda = null, basNokta = null;
+function odaVurgu(id) { secOda = id; ODALAR.forEach(o => { o.zemin3d.material.emissiveIntensity = o.id === secOda ? .16 : o.id === ustteki?.oda ? .08 : 0; }); }
+function hedefBul(e) {
+  fare.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(fare, camera);
+  const hits = ray.intersectObjects(secilebilir, false);
+  const aj = hits.find(h => h.object.userData.ajan);
+  if (aj) { const a = ajanBul(aj.object.userData.ajan); return { ajan:a.id, oda:a.oda }; }
+  return hits[0] ? { oda:hits[0].object.userData.oda } : null;
+}
+tuval.addEventListener('pointermove', e => {
+  etiketUstu = null;
+  etiketler.forEach((t, id) => { const k = t.kutu; if (k && e.clientX >= k.sol && e.clientX <= k.sol + k.w && e.clientY >= k.ust && e.clientY <= k.ust + k.h) etiketUstu = id; });
+  const h = hedefBul(e);
+  const anahtar = h ? (h.ajan || h.oda) : null, eski = ustteki ? (ustteki.ajan || ustteki.oda) : null;
+  if (anahtar !== eski) { ustteki = h; if (h) SES.uzerinde(); odaVurgu(secOda); tuval.style.cursor = h ? 'pointer' : 'default'; }
+});
+tuval.addEventListener('pointerdown', e => { basNokta = [e.clientX, e.clientY]; });
+tuval.addEventListener('pointerup', e => {
+  if (!basNokta || Math.hypot(e.clientX - basNokta[0], e.clientY - basNokta[1]) > 5) return;
+  const h = hedefBul(e);
+  if (ozelPoz.aktif()) { const eski = ozelPoz.kapat(); if (!h) { if (eski) odayaGit(odaBul(eski.oda)); return; } }
+  if (!h) return;
+  SES.tik();
+  const oda = odaBul(h.oda);
+  odaVurgu(oda.id);
+  if (h.ajan) {
+    // önce karakterin selamı, sonra panel
+    const a = ajanBul(h.ajan);
+    const ac = () => { odayaGit(oda); ajanPaneli(a); };
+    if (!ozelPoz.oynat(a, { bitince:ac })) ac();
+  } else { odayaGit(oda); odaPaneli(oda); }
+});
+const komutSayacGuncelle = sayacBagla($('komutGir'), $('komutSayac'), CEO_MESAJ_SINIRI);
+$('komutGir').maxLength = CEO_MESAJ_SINIRI;
+$('komut').addEventListener('submit', e => { e.preventDefault(); const i = $('komutGir'); ceoyaSor(i.value); i.value = ''; komutSayacGuncelle(); });
+
+/* ---------- kalıcı ajan etiketleri (çakışmasız) ---------- */
+const etiketKok = $('etiketler');
+const etiketler = new Map();
+let etiketUstu = null;   // işaretçinin üstünde durduğu etiketin ajan kimliği (etiketler fareyi tutmaz; vuruş sınaması elle)
+function etiketAl(a) {
+  if (!etiketler.has(a.id)) {
+    const d = el('div', 'etiket3d'); const ad = el('div', 'ad', a.ad); const ne = el('div', 'ne'); const sap = el('div', 'sap'); const balon = el('div', 'balon');
+    const rozet = el('span', 'rozet'); rozet.style.display = 'none'; ad.append(rozet);
+    const tok = el('div', 'tok'); tok.style.display = 'none';
+    balon.style.display = 'none'; d.append(ad, ne, tok, balon, sap); etiketKok.append(d);
+    etiketler.set(a.id, { d, ne, tok, sap, balon, rozet, rozetMetin:'', metin:'', tokMetin:'', sinif:'', balonMetin:null, w:0, h:0 });
+  }
+  return etiketler.get(a.id);
+}
+function etiketMetni(a) {
+  if (a.alt) return ['alt calisiyor', a.eylem];
+  if (a.durum === 'uyku') return ['uyku', uykuMetni(a)];
+  if (a.durum === 'bitti') return ['bitti', '✓ bitti · ' + (a.sonSure ?? '?') + ' sn'];
+  if (a.durum === 'bekliyor') return ['calisiyor', 'iş yolda…'];
+  if (a.durum === 'dusunuyor') return ['calisiyor', 'düşünüyor…'];
+  return ['calisiyor', a.eylem || 'çalışıyor'];
+}
+const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
+// karakterin ekrandaki kaba dikdörtgeni (baş tepesinden oturağa / zemine); etiketler bunun üstüne binmez
+function karakterEngeli(a) {
+  const k = a.karakter; if (!k) return null;
+  const taban = a.alt ? 0 : .56;
+  tmpV.set(k.basUstu.x, taban + k.basUstu.y, k.basUstu.z); a.grup.localToWorld(tmpV).project(camera);
+  tmpV2.set(k.kayma.x, a.alt ? 0 : .3, k.kayma.z); a.grup.localToWorld(tmpV2).project(camera);
+  if (tmpV.z > 1 || tmpV2.z > 1) return null;
+  const ust = (-tmpV.y * .5 + .5) * innerHeight, alt = (-tmpV2.y * .5 + .5) * innerHeight, h = Math.max(6, alt - ust);
+  const x = (tmpV.x * .5 + .5) * innerWidth, w = Math.max(8, h * .85);
+  return { sol:x - w / 2, ust:ust - 4, w, h:h + 4 };
+}
+function etiketGuncelle() {
+  const ogeler = [], engeller = [];
+  [...AJANLAR, ...altAjanlar].forEach(a => {
+    const e = etiketAl(a);
+    const [sinif, metin] = etiketMetni(a);
+    const balonMetin = a.balon && Date.now() < a.balonBitis ? a.balon : null;
+    let degisti = false;
+    if (e.metin !== metin) { e.ne.textContent = metin; e.metin = metin; degisti = true; }
+    const rozetMetin = !a.alt && a.terminal && a.terminalSay > 1 ? a.terminalSay + ' terminal' : '';
+    if (e.rozet && e.rozetMetin !== rozetMetin) { e.rozet.textContent = rozetMetin; e.rozet.style.display = rozetMetin ? '' : 'none'; e.rozetMetin = rozetMetin; degisti = true; }
+    const tokMetin = !a.alt && sinif !== 'uyku' && tokenAl(a.id).toplam ? kisaSayi(tokenAl(a.id).toplam) + ' token' : '';
+    if (e.tok && e.tokMetin !== tokMetin) { e.tok.textContent = tokMetin; e.tok.style.display = tokMetin ? '' : 'none'; e.tokMetin = tokMetin; degisti = true; }
+    if (e.sinif !== sinif) { e.d.className = 'etiket3d ' + sinif + (e.odak ? ' odak' : ''); e.sinif = sinif; degisti = true; }
+    // Sakin etiket: uyuyan ajan yalnız adını gösterir; satırı etiket üzerine gelince, karakter üstüne gelince ya da paneli açıkken görünür.
+    const odak = sinif === 'uyku' && (etiketUstu === a.id || ustteki?.ajan === a.id || panelAjanId() === a.id);
+    if (e.odak !== odak) { e.d.classList.toggle('odak', odak); e.odak = odak; degisti = true; }
+    if (e.balonMetin !== balonMetin) { e.balon.textContent = balonMetin || ''; e.balon.style.display = balonMetin ? 'block' : 'none'; e.balonMetin = balonMetin; degisti = true; }
+    if (degisti || !e.w) { e.w = e.d.offsetWidth; e.h = e.d.offsetHeight; }
+    const engel = karakterEngeli(a); if (engel) engeller.push(engel);
+    const k = a.karakter;
+    if (a.alt) tmpV.set(k.basUstu.x, k.basUstu.y + .15, k.basUstu.z); else tmpV.set(k.kayma.x, 2.2 + k.kayma.y, k.kayma.z);
+    a.grup.localToWorld(tmpV); tmpV.project(camera);
+    const x = (tmpV.x * .5 + .5) * innerWidth, y = (-tmpV.y * .5 + .5) * innerHeight;
+    ogeler.push({ e, x, y, alt:!!a.alt, oncelik:a.alt ? -1 : sinif === 'uyku' ? 0 : 1 });
+  });
+  // önce çalışanlar, sonra öndekiler yerleşir; çakışan etiket yakın bir boş yere (üst / yan) kayar
+  ogeler.sort((p, q) => q.oncelik - p.oncelik || q.y - p.y);
+  // üst bar (60 px) da engeldir: etiket onun altında kesilmez
+  const UST_SINIR = 64;
+  const yerlesen = [...engeller, { sol:-1e4, ust:-1e4, w:2e4, h:1e4 + UST_SINIR - 4 }];
+  const carpar = (sol, ust, w, h) => yerlesen.some(r => sol < r.sol + r.w + 6 && sol + w + 6 > r.sol && ust < r.ust + r.h + 4 && ust + h + 4 > r.ust);
+  ogeler.forEach(o => {
+    const { w, h } = o.e;
+    const sol0 = o.x - w / 2, ust0 = o.y - h - 6;
+    const adim = -(h + 4);
+    let secim = null;
+    for (const [dx, dy, c] of ADAYLAR) {
+      const sol = sol0 + dx * w, ust = ust0 + dy * adim;
+      if (!carpar(sol, ust, w, h)) { secim = [sol, ust, dx]; break; }
+    }
+    if (!secim) {
+      // boş aday yoksa en çok 4 basamak yukarı çıkar (sap aşırı uzamasın), üst barın altında kalır; çakışma kabul
+      let ust = ust0;
+      for (let i = 0; i < 4 && carpar(sol0, ust, w, h) && ust + adim >= UST_SINIR; i++) ust += adim;
+      secim = [sol0, Math.max(UST_SINIR, ust), 0];
+    }
+    const [sol, ust, dx] = secim;
+    yerlesen.push({ sol, ust, w, h });
+    o.e.kutu = { sol, ust, w, h };
+    o.e.d.style.transform = `translate(${sol.toFixed(1)}px,${ust.toFixed(1)}px)`;
+    o.e.sap.style.height = (dx === 0 ? Math.max(0, o.y - 6 - (ust + h)) : 0).toFixed(1) + 'px';
+  });
+}
+// aday konumlar: [yatay kayma (genişlik oranı), dikey basamak, maliyet] maliyete göre sıralı
+const ADAYLAR = [[0, 0], [0, 1], [.58, 0], [-.58, 0], [.58, 1], [-.58, 1], [0, 2], [1.08, 0], [-1.08, 0], [1.08, 1], [-1.08, 1], [0, 3]];
+const odaAdlari = ODALAR.map(o => {
+  const d = el('div', 'oda-ad', o.ad.toLocaleUpperCase('tr-TR'));
+  d.append(el('small', null, odaAltYazi(o))); etiketKok.append(d);
+  // çapa yerleşimden (oda-yerel adYeri); yoksa arka-sol üst köşe
+  const p = o.adYeri ? new THREE.Vector3(o.cx + o.adYeri[0], o.adYeri[1], o.cz + o.adYeri[2])
+    : new THREE.Vector3(o.cx - o.w / 2 + .4, o.cam ? 2.7 : 3.05, o.cz - o.d / 2 + .1);
+  return { o, d, p };
+});
+function odaAdGuncelle() {
+  odaAdlari.forEach(({ o, d, p }) => {
+    const goster = o.id === ustteki?.oda && !ustteki?.ajan;
+    d.style.display = goster ? 'block' : 'none';
+    if (!goster) return;
+    tmpV.copy(p).project(camera);
+    const x = (tmpV.x * .5 + .5) * innerWidth, y = (-tmpV.y * .5 + .5) * innerHeight;
+    d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(0,-100%)`;
+  });
+}
+
+/* ---------- döngü ---------- */
+const saat = new THREE.Clock();
+let panelZaman = 0, hatZaman = 0;
+function ajanAnimasyon(a, t, dt) {
+  const k = a.karakter, uyku = a.durum === 'uyku' || a.durum === 'bekliyor';
+  k.setDurum(uyku ? 'uyuyor' : a.durum === 'bitti' || a.durum === 'dusunuyor' ? a.durum : 'calisiyor');
+  k.update(dt);
+  a.hit.position.set(k.kayma.x, 1.2 + k.kayma.y, .4 + k.kayma.z);
+  a.lamba.material.color.set(uyku ? '#2c3850' : '#ff8a3d');
+  a.holo.material.opacity = uyku ? .1 : .32;
+  a.zler.forEach((s, i) => {
+    if (a.durum !== 'uyku' || a.pozAktif) { s.visible = false; return; }
+    s.visible = true;
+    const p = AZ_HAREKET ? (i + 1) / 4 : ((t * .32 + a.faz + i / 3) % 1);
+    s.position.set(k.basUstu.x + .12 + p * .2, .56 + k.basUstu.y + .1 + p * .3, k.basUstu.z + .05);
+    s.material.opacity = AZ_HAREKET ? .8 : Math.sin(p * Math.PI) * .9;
+    s.scale.setScalar(.13 + p * .09);
+  });
+  if ((a.durum === 'calisiyor' || a.durum === 'dusunuyor') && t - a.ekranZaman > .25) { a.ekranZaman = t; ekranYenile(a); }
+}
+function cekirdekGuncelle(t, dt) {
+  cekirdek.parla = Math.max(0, cekirdek.parla - dt * .9);
+  const nabiz = cekirdek.dusun ? (Math.sin(t * 6) * .5 + .5) * .6 : 0;
+  const p = cekirdek.parla + nabiz;
+  cekirdek.kristal.rotation.y += dt * (.25 + p * 1.5) * HAREKET;
+  cekirdek.kristal.position.y = Math.sin(t * 1.2) * .06 * HAREKET;
+  cekirdek.kristalMat.emissiveIntensity = .35 + p * 1.4;
+  cekirdek.isilti.scale.setScalar(3.2 + p * 2.6);
+  cekirdek.isilti.material.opacity = .75 + Math.min(.25, p);
+  cekirdek.isik.intensity = 2 + p * 9;
+  cekirdek.g.scale.setScalar(1 + p * .12);
+}
+function dongu() {
+  const dt = Math.min(saat.getDelta(), .05), t = saat.elapsedTime;
+  gecisGuncelle(dt); ucusGuncelle(dt);
+  AJANLAR.forEach(a => ajanAnimasyon(a, t, dt));
+  zarfGuncelle(dt); akisGuncelle(dt); cekirdekGuncelle(t, dt); altAjanAnimasyon(t, dt);
+  dekor.guncelle(t, dt, HAREKET);
+  uzay.guncelle(camera, t, HAREKET);
+  derinGok.guncelle(camera, t, HAREKET);
+  duvarlar.guncelle(t, dt, HAREKET);
+  if (t - hatZaman > 1.7) {
+    // çalışan odaya giden hatta ışık akmaya devam eder
+    hatZaman = t;
+    if (!AZ_HAREKET) new Set(AJANLAR.filter(a => a.durum === 'calisiyor').map(a => a.oda)).forEach(id => isikAkit(id));
+  }
+  altMasalar.forEach(m => { if (t - m.zaman > .5) { m.zaman = t; altMasaCiz(m); m.ekran.t.needsUpdate = true; } });
+  if (t - panelZaman > .5) { panelZaman = t; panelCanliYenile(); }
+  controls.update();
+  renderer.render(scene, camera);
+  etiketGuncelle();
+  odaAdGuncelle();
+  requestAnimationFrame(dongu);
+}
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); gorusKaydir(); });
+
+/* ---------- başlangıç ---------- */
+kartlariCiz();
+if (DEMO) { modGoster('demo', 'Demo · arka uç kapalı'); kullanimBasla(); demo.basla(); ustGuncelle(); }
+else if (!apiAjanlar.length) { modGoster('kopuk', 'Sunucu yok · ?demo=1 ile dene'); tost('Sunucuya ulaşılamadı. Bağlamadan denemek için adrese ?demo=1 ekle.'); }
+else { ilkDurum(); kullanimBasla(); await sayacYukle(); await tokenYukle(); await terminalleriYukle(); canliBaglan(); setInterval(sayacYukle, 30000); setInterval(terminalleriYukle, 8000); setInterval(tokenYukle, 60000); }
+const hash = new URLSearchParams(location.hash.slice(1));
+const hOda = odaBul(hash.get('oda') || ''), hAjan = ajanBul(hash.get('ajan') || '');
+if (hAjan) { odayaGit(odaBul(hAjan.oda), true); ajanPaneli(hAjan); odaVurgu(hAjan.oda); }
+else if (hOda) { odayaGit(hOda, true); odaPaneli(hOda); odaVurgu(hOda.id); }
+if (hash.get('sekme')) sekmeAc(hash.get('sekme'));
+const hPoz = ajanBul(hash.get('poz') || hash.get('meme') || '');
+if (hPoz) setTimeout(() => ozelPoz.oynat(hPoz, { tut:true, aninda:true }), 900);
+if (hash.get('gorev') && DEMO) setTimeout(() => ceoyaSor(hash.get('gorev')), 600);
+if (!hAjan && !hOda && !hPoz) ucusBaslat();   // giriş uçuşu ilk kareden önce kurulur
+ustGuncelle();
+controls.update();
+// Ekran kartı programları ilk kareden önce paralel derlenir; eskiden ilk karede sırayla derlenirken sayfa ~1 sn donuyordu.
+try { await renderer.compileAsync(scene, camera); } catch { /* derlenemeyen program ilk karede derlenir */ }
+dongu();
+dispatchEvent(new Event('ofis-hazir'));   // giris.js: sahnenin ilk karesi çizildi, kapak kalkabilir
+</script>
+</body>
+</html>

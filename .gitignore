@@ -1,0 +1,34 @@
+# kişisel yapılandırma (örnekleri: *.example.json)
+ajanlar.json
+kopru.json
+CLAUDE.local.md
+
+# çalışma verisi: koşu logları, olaylar, durum, çıktılar, hafıza içeriği
+olaylar.jsonl
+durum/
+kosular/
+cikti/
+hafiza/*
+!hafiza/.gitkeep
+# ajan-dosyalari/<ajan>/talimat.md versiyonlanır (kullanıcı kararı, 18 Kasım): değişiklikler git ile geri alınabilsin
+port
+*.log
+# Aşama 6: fikir kutusu çalışma verisi (fikirler ve taslak kopyalar); oneriler/*.md elle yazılan önerilerdir, versiyonlanır
+oneriler/f-*/
+taslak/
+
+# ilham/referans görselleri (başkasının telifli işi olabilir; repoya girmesin)
+referanslar/*
+referans/
+
+# sırlar
+.env
+.env.*
+
+# python / sistem
+__pycache__/
+*.pyc
+.DS_Store
+
+# Önceki sürümün yerel yedeği
+/yerel-arsiv/

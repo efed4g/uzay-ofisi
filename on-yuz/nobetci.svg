@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="72 91 824 824">
+  <title>Nöbetçi</title>
+  <defs>
+    <linearGradient id="seramik" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fffaf1"/>
+      <stop offset="1" stop-color="#eae2d6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Vizör ve plakaların arasından görünen koyu çerçeve -->
+  <path fill="#090f1e" d="M110 405 199 153 224 127H268L382 227H604L723 127H770L793 151 887 457Q891 469 889 487L856 685 833 752 705 878H290L137 747 105 586 79 562V437Z"/>
+
+  <!-- Alın plakası ve kesik kulak uçları -->
+  <path fill="url(#seramik)" d="m110 405 89-252 24-25q2-2 6-2h35q4 0 7 3l109 96q3 3 7 3h214q4 0 7-3l113-96q3-3 7-3h39q4 0 7 4l19 21 93 300q5 16 3 36l-27-3-78-73q-5-6-11-6H381l-160 35v-89h-58Z"/>
+  <path fill="#a6a8b1" d="m110 405 89-252h55l-91 198Z"/>
+  <path fill="#aaaab2" d="M739 152h54l84 274Z"/>
+  <path fill="#fffaf1" opacity=".65" d="m268 127 112 98q3 3 7 3h214q4 0 7-3l113-96-129 147-209 9Z"/>
+  <path fill="#b7b4b6" d="m221 420 154-33h402q5 0 10 5l102 92-2 5-25-5-78-73q-5-6-11-6H381l-160 35Z"/>
+
+  <!-- Asimetrik kilit ve vizör contası -->
+  <path fill="#ff801c" d="M82 433 159 357h51v78l-71 80q-3 3-3 8v49l-28 7-26-15q-3-2-3-6V440q0-4 3-7Z"/>
+  <path d="m111 470 66-69m-45 99 46-49" stroke="#101524" stroke-width="7" stroke-linecap="round"/>
+  <path fill="#8b93a3" d="m143 525 71-74 158-37-148 40q-6 2-9 6l-46 65q-5 7-5 15v57l-25-22v-40q0-6 4-10Z"/>
+  <path fill="#858d9e" d="m864 488 25-1-27 193-28 70-47 43 39-165 10-17Z"/>
+  <path fill="#36d6f6" d="m650 558 101-130q2-2 5-2h12l14 15Z"/>
+
+  <!-- Yanak plakaları ve iki parçalı çene -->
+  <path fill="url(#seramik)" d="m108 585 28-5 53 72 186 137q7 5 12 13l40 48-13 28H292q-8 0-14-5L141 753q-5-4-6-12l-29-149q-1-6 2-7Z"/>
+  <path fill="#a6a8b3" d="m111 590 27-8 61 164-62 1Z"/>
+  <path fill="url(#seramik)" d="m594 802 227-184q5-5 12-5h12l-31 130q-1 7-6 12L709 872q-6 7-14 7H568l-7-26Z"/>
+  <path fill="#fff6e8" d="m407 804 178 1-20 34H432Z"/>
+  <path fill="#848a99" d="M435 851h119l10 27H422Z"/>
+</svg>
