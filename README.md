@@ -1,13 +1,11 @@
 # Uzay Ofisi
 
-![Uzay Ofisi açılış demosu. Yörünge kedisinin ardından kamera 3D istasyona yaklaşır ve ajan odaları görünür.](docs/uzay-ofisi-demo.gif)
+![Yörünge kedisi amblemi ve cam geçitlerle birbirine bağlanan Uzay Ofisi istasyonu.](docs/uzay-ofisi-istasyon.webp)
 
 Claude Code ajanlarını 3D bir yörünge istasyonunda gösteren yerel arayüz. Her ajan kendi masasında çalışan bir karakter
 (astronot, yardımcı robot ya da sevimli iskelet; CEO siyah astronot); iş gelince uyanır, çalışırken ekranında ne yaptığı
 görünür, bitince çıktısı "CEO soruyor" kartına düşer ve karakter yeniden kestirir ya da süzülerek dinlenir.
 Boştayken hiçbir model çağrılmaz: **0 token**.
-
-![Uzay Ofisi demo modu](docs/ekran.png)
 
 Canlı ofiste CEO görevle birlikte uygun rehberi seçebilir. Örneğin onaylı bir ana sayfa tasarımını uygulayan ajan `frontend-design` alabilir. Elle atamada ajanın panelindeki **Görev rehberi** alanını kullan. Seçilen rehber işin başlangıç ve bitiş satırlarında görünür. [Görev rehberlerini düzenleme](ajan-dosyalari/README.md)
 
@@ -21,6 +19,8 @@ Canlı ofiste CEO görevle birlikte uygun rehberi seçebilir. Örneğin onaylı 
   Ön yüz three.js'i CDN'den (unpkg) yükler.
 
 ## Hızlı deneme (hiçbir şey bağlamadan)
+
+![Uzay Ofisi açılış demosu. Yörünge kedisinin ardından kamera 3D istasyona yaklaşır ve ajan odaları görünür.](docs/uzay-ofisi-demo.gif)
 
 ```bash
 cd on-yuz && python3 -m http.server 8000
@@ -61,6 +61,9 @@ kapatır, `?hafif=1` düşük çözünürlük ve küçük gölgeyle çizer. (Ön
    CEO'ya derdini anlat.
 
 ### Odalar ve ajan sayısı
+
+![Atölyede bir astronot ve pembe mühendis robot birlikte çalışıyor.](docs/uzay-ofisi-atolye.webp)
+
 - **İstediğin kadar ajan, istediğin kadar oda.** Ofis `ajanlar.json`'dan kurulur: ajanın `oda` alanına ne yazarsan o oda
   açılır. Yalnız ajanı olan odalar sahnede görünür; CEO odası her zaman ortadadır. 1 ajanla da 30 ajanla da maket
   kadraja sığar.
